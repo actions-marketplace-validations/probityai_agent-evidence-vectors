@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib.util
+import io
 import json
 import os
 import pathlib
@@ -45,6 +46,15 @@ from typing import Any
 from _workflow_test_fixture import fixture_authority, fixture_git
 
 HERE = pathlib.Path(__file__).resolve().parent
+
+#: The scripts the mirror of `uses: ./` runs: the summary, the module it imports,
+#: and the null controls with the constant verifier they replay.
+ACTION_SCRIPTS = (
+    "action-summary.py",
+    "action_checks.py",
+    "action-controls.py",
+    "action-control-verifier.py",
+)
 
 
 def load_gate() -> object:
@@ -190,6 +200,7 @@ def the_pinned_linter_is_mirrored() -> None:
     """The step the remote caught and this gate used to skip."""
     with installed("2.11.4"):
         local = GATE.local_equivalent(  # type: ignore[attr-defined]
+            # curl-retry: exempt test fixture naming the action, not a use
             "golangci/golangci-lint-action@v7",
             {"version": "v2.11.4", "working-directory": "witnessattestor"},
         )
@@ -204,7 +215,9 @@ def a_version_mismatch_is_not_run_rather_than_a_pass() -> None:
     """A different version is a different set of linters, so its silence is worthless."""
     with installed("2.10.0"):
         local = GATE.local_equivalent(  # type: ignore[attr-defined]
-            "golangci/golangci-lint-action@v7", {"version": "v2.11.4"}
+            # curl-retry: exempt test fixture naming the action, not a use
+            "golangci/golangci-lint-action@v7",
+            {"version": "v2.11.4"},
         )
     assert local.run is None, (
         "a version this workstation does not have resolved to a command anyway. "
@@ -219,7 +232,9 @@ def an_absent_linter_is_not_run_rather_than_a_pass() -> None:
     """No binary is NOT RUN. It must never read as a clean lint."""
     with installed(""):
         local = GATE.local_equivalent(  # type: ignore[attr-defined]
-            "golangci/golangci-lint-action@v7", {"version": "v2.11.4"}
+            # curl-retry: exempt test fixture naming the action, not a use
+            "golangci/golangci-lint-action@v7",
+            {"version": "v2.11.4"},
         )
     assert local.run is None, "a missing golangci-lint resolved to a command anyway"
     assert "not on PATH" in local.reason, (
@@ -360,11 +375,50 @@ def the_action_mirror_fails_on_a_non_pass_verdict() -> None:
     )
 
 
+# A GitHub-hosted label of each runner class, so a fixture job runs on this host.
+HOST_LABELS = {
+    ("Linux", "x64"): "ubuntu-24.04",
+    ("Linux", "arm64"): "ubuntu-24.04-arm",
+    ("macOS", "arm64"): "macos-15",
+    ("macOS", "x64"): "macos-15-intel",
+    ("Windows", "x64"): "windows-2025",
+    ("Windows", "arm64"): "windows-11-arm",
+}
+
+
+def host_label() -> str:
+    """The label of this host's runner class, from the gate's own host reading."""
+    here = GATE.host_class()  # type: ignore[attr-defined]
+    assert here in HOST_LABELS, f"this host {here} has no runner class; no fixture job can run"
+    label = HOST_LABELS[here]
+    assert GATE.runner_class(label) == here, (label, here)  # type: ignore[attr-defined]
+    return label
+
+
+def with_host_runner(workflow: str) -> str:
+    """The workflow with `runs-on: <this host's label>` on each job that names no runner.
+
+    The mirror runs a leg only on a host of its runner's class, and most fixtures here
+    are about something else, so they carry no runs-on of their own.
+    """
+    import yaml
+
+    jobs = (yaml.safe_load(workflow) or {}).get("jobs") or {}
+    for name, job in jobs.items():
+        if isinstance(job, dict) and "runs-on" not in job and "uses" not in job:
+            line = f"\n  {name}:\n"
+            assert workflow.count(line) == 1, f"fixture job {name!r} is not at two spaces"
+            workflow = workflow.replace(line, f"{line}    runs-on: {host_label()}\n")
+    for name, job in ((yaml.safe_load(workflow) or {}).get("jobs") or {}).items():
+        assert not isinstance(job, dict) or "runs-on" in job or "uses" in job, name
+    return workflow
+
+
 def _fixture(workflow: str, root: pathlib.Path) -> pathlib.Path:
     root.mkdir(parents=True, exist_ok=True)
     path = root / ".github" / "workflows" / "wf.yml"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(workflow, encoding="utf-8")
+    path.write_text(with_host_runner(workflow), encoding="utf-8")
     fixture_git(root, "init", "-q")
     fixture_git(root, "add", ".")
     fixture_git(
@@ -431,7 +485,7 @@ def _execute(workflow: str, root: pathlib.Path | None = None) -> tuple[int, str]
 def a_default_working_directory_is_honoured() -> None:
     """A job's defaults.run.working-directory is where its run blocks start.
 
-    The 2026-10-01 regression: e2-reproduction.yml declares a default directory
+    The 2026-10-01 regression: the e2_reproduction job declares a default directory
     and runs `pytest test_reproduction.py` from it; the gate ran it from the
     root and failed a step the remote passes. A step's own key wins over it.
     """
@@ -454,7 +508,7 @@ def a_default_working_directory_is_honoured() -> None:
 def github_env_and_runner_temp_carry_within_a_job() -> None:
     """$RUNNER_TEMP exists, and $GITHUB_ENV and $GITHUB_PATH reach later steps.
 
-    gemara-method-link.yml writes a binary to $RUNNER_TEMP and names it in
+    the gemara_method_link job writes a binary to $RUNNER_TEMP and names it in
     $GITHUB_ENV; the next step reads the variable. Before, the first step died
     on KeyError: 'RUNNER_TEMP' and the rest failed after it.
     """
@@ -513,7 +567,13 @@ def corpus_harness_outputs_are_owned_by_the_job() -> None:
             for label in ("job one", "job two"):
                 directory = root / label
                 directory.mkdir()
-                env = {"PATH": f"{tools}:/usr/bin:/bin", "RUNNER_TEMP": str(directory)}
+                # A runner always sets GITHUB_WORKSPACE; the block's build goes
+                # through scripts/fetch-retry.sh there, so the case runs the real one.
+                env = {
+                    "PATH": f"{tools}:/usr/bin:/bin",
+                    "RUNNER_TEMP": str(directory),
+                    "GITHUB_WORKSPACE": str(HERE.parent),
+                }
                 proc = GATE.run_step(_corpus_harness_block(), env)  # type: ignore[attr-defined]
                 assert proc.returncode == 0, proc.stdout + proc.stderr
                 assert (directory / "aee-verify").is_file()
@@ -559,9 +619,8 @@ def action_report_path_reaches_the_summary_and_outputs() -> None:
         root = pathlib.Path(tmp)
         (root / "packaging").mkdir()
         (root / "scripts").mkdir()
-        (root / "scripts" / "action-summary.py").write_bytes(
-            (HERE / "action-summary.py").read_bytes()
-        )
+        for name in ACTION_SCRIPTS:
+            (root / "scripts" / name).write_bytes((HERE / name).read_bytes())
         # This fixture exercises file transport, not conformance arithmetic.
         (root / "packaging" / "run_vectors.py").write_text(
             "import json,pathlib,sys\n"
@@ -621,9 +680,8 @@ def action_verifier_imports_resolve_to_the_checkout() -> None:
     with tempfile.TemporaryDirectory(prefix="aee action imports ") as tmp:
         root = pathlib.Path(tmp)
         (root / "scripts").mkdir()
-        (root / "scripts" / "action-summary.py").write_bytes(
-            (HERE / "action-summary.py").read_bytes()
-        )
+        for name in ACTION_SCRIPTS:
+            (root / "scripts" / name).write_bytes((HERE / name).read_bytes())
         checkout_pkg = root / "packaging" / "agent_evidence_vectors"
         checkout_pkg.mkdir(parents=True)
         (checkout_pkg / "__init__.py").write_text("")
@@ -1083,7 +1141,7 @@ def baseline_python_and_uv_environment_belong_to_each_job() -> None:
 
 def current_default_metadata_selects_the_actual_commit_lint_range() -> None:
     """Published bad legacy messages are outside the actual non-main default range."""
-    doc = GATE.load_yaml(HERE.parent / ".github/workflows/commit-message-lint.yml")  # type: ignore[attr-defined]
+    doc = GATE.load_yaml(HERE.parent / ".github/workflows/ci.yml")  # type: ignore[attr-defined]
     block = next(
         step.run
         for step in GATE.steps_of(doc, pathlib.Path("lint.yml"))  # type: ignore[attr-defined]
@@ -1093,6 +1151,7 @@ def current_default_metadata_selects_the_actual_commit_lint_range() -> None:
         {
             "jobs": {
                 "lint": {
+                    "runs-on": host_label(),
                     "steps": [
                         {
                             "env": {
@@ -1158,14 +1217,20 @@ def current_default_metadata_selects_the_actual_commit_lint_range() -> None:
 
 def dependabot_commits_are_left_out_and_every_other_commit_is_linted() -> None:
     """A Dependabot branch lints its human commits and leaves out the bot's own."""
-    doc = GATE.load_yaml(HERE.parent / ".github/workflows/commit-message-lint.yml")  # type: ignore[attr-defined]
+    doc = GATE.load_yaml(HERE.parent / ".github/workflows/ci.yml")  # type: ignore[attr-defined]
     block = next(
         step.run
         for step in GATE.steps_of(doc, pathlib.Path("lint.yml"))  # type: ignore[attr-defined]
         if step.name == "Lint the commit messages this event introduces"
     )
     bot = ("dependabot[bot]", "49699333+dependabot[bot]@users.noreply.github.com")
-    long_bump = "build(deps): bump google.golang.org/grpc from 1.66.3 to 1.83.2 in /witnessattestor"
+    # The commit-msg hook exempts a Dependabot-authored commit from the subject
+    # LENGTH rule on every event; this step leaves the commit out of the lint
+    # altogether on a Dependabot event. A non-ASCII subject is a violation the
+    # hook still reports, so it separates the two behaviours.
+    long_bump = (
+        "build(deps): bump google.golang.org/grpc from 1.66.3 to 1.83.2 in /witnessattestor \u00e9"
+    )
 
     def run(root: pathlib.Path, **env: str) -> subprocess.CompletedProcess[str]:
         full = {**os.environ, "PR_BASE": "", "PUSH_BEFORE": "", "PR_AUTHOR": "", "PUSH_ACTOR": ""}
@@ -1178,8 +1243,14 @@ def dependabot_commits_are_left_out_and_every_other_commit_is_linted() -> None:
         (root / name).write_text(name + "\n")
         fixture_git(root, "add", name)
         fixture_git(
-            root, "-c", f"user.name={author[0]}", "-c", f"user.email={author[1]}",
-            "commit", "-qm", subject,
+            root,
+            "-c",
+            f"user.name={author[0]}",
+            "-c",
+            f"user.email={author[1]}",
+            "commit",
+            "-qm",
+            subject,
         )
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -1199,14 +1270,15 @@ def dependabot_commits_are_left_out_and_every_other_commit_is_linted() -> None:
         commit(root, "bump", bot, long_bump)
         ref = "refs/heads/dependabot/go_modules/grpc"
 
-        # The bot's own long subject passes on its pull request and its own push.
+        # The bot's own commit passes on its pull request and its own push.
         pr = run(root, PR_BASE=base, PR_AUTHOR=bot[0])
         assert pr.returncode == 0, pr.stdout + pr.stderr
         assert "left out:" in pr.stdout and "written by Dependabot" in pr.stdout, pr.stdout
         push = run(root, PUSH_REF=ref, PUSH_ACTOR=bot[0])
         assert push.returncode == 0, push.stdout + push.stderr
 
-        # The same commit is still refused where Dependabot is not the author of the event.
+        # The same commit is still linted, and refused, where Dependabot is not the author
+        # of the event.
         human_pr = run(root, PR_BASE=base, PR_AUTHOR="someone")
         assert human_pr.returncode != 0, human_pr.stdout
         human_push = run(root, PUSH_REF=ref, PUSH_ACTOR="someone")
@@ -1484,6 +1556,240 @@ def inputs_are_null_on_an_event_that_carries_none() -> None:
         {"strategy": {"matrix": {"sdk": "${{ fromJSON(needs.a.outputs.m) }}"}}}
     )
     assert combos == [] and reason, (combos, reason)
+
+
+def grouping_parentheses_are_evaluated_and_calls_still_refused() -> None:
+    """A parenthesis that groups is read as Actions reads it; a call or index is refused.
+
+    Every matrix that keeps macOS out of the merge queue is written
+    `fromJSON((a || b && c) && '[...]' || '[...]')`, and five workflows group a
+    concurrency key the same way. The evaluator refused every parenthesis, so those
+    matrices never expanded and the mirror failed the job without running a step.
+    """
+    push = {"github.event_name": "push", "github.ref": "refs/heads/main", "github.sha": "c0"}
+    cases = {
+        "(github.event_name == 'merge_group' || github.event_name == 'push' "
+        "&& github.ref == 'refs/heads/main') && 'small' || 'all'": "small",
+        "!(github.event_name == 'pull_request') && 'yes' || 'no'": "yes",
+        "((github.ref == 'refs/heads/x')) || 'fallback'": "fallback",
+        "github.ref == 'refs/heads/main' && ('(' || ')')": "(",
+        "'a (quoted) paren' == 'a (quoted) paren'": True,
+    }
+    for body, want in cases.items():
+        value, missing = GATE.evaluate(body, {}, None, push)  # type: ignore[attr-defined]
+        assert (value, missing) == (want, ""), (body, value, missing)
+    for body in (
+        "fromJSON('[]')",
+        "contains (github.ref, 'main')",
+        "github.event.commits[0]",
+        "(github.ref == 'x'",
+        "github.ref == 'x')",
+        "'unterminated",
+    ):
+        value, missing = GATE.evaluate(body, {}, None, push)  # type: ignore[attr-defined]
+        assert missing and value is None, (body, value, missing)
+
+
+def a_matrix_include_chosen_by_the_ref_expands_for_that_ref() -> None:
+    """`include: ${{ fromJSON(cond && '[..]' || '[..]') }}` expands in the push's context.
+
+    Without github.ref the expression is refused by name, never guessed; with it,
+    a push to main takes the first list and any other push the second.
+    """
+    job = {
+        "strategy": {
+            "matrix": {
+                "include": "${{ fromJSON((github.event_name == 'merge_group' || "
+                "github.event_name == 'push' && github.ref == 'refs/heads/main') "
+                '&& \'[{"os":"linux"}]\' || \'[{"os":"linux"},{"os":"macos-15"}]\') }}',
+                "exclude": "${{ fromJSON('[]') }}",
+            }
+        }
+    }
+    combinations = GATE.matrix_combinations  # type: ignore[attr-defined]
+    combos, reason = combinations(job)
+    assert combos == [] and "does not resolve locally" in reason, (combos, reason)
+    combos, reason = combinations(job, {"github.ref": "refs/heads/main"})
+    assert (combos, reason) == ([{"os": "linux"}], ""), (combos, reason)
+    combos, reason = combinations(job, {"github.ref": "refs/heads/lane/x"})
+    assert (combos, reason) == ([{"os": "linux"}, {"os": "macos-15"}], ""), (combos, reason)
+    combos, reason = combinations(
+        {"strategy": {"matrix": {"include": "${{ fromJSON(needs.a.outputs.m) }}"}}},
+        {"github.ref": "refs/heads/main"},
+    )
+    assert combos == [] and "include" in reason, (combos, reason)
+
+
+def every_matrix_of_this_repository_expands() -> None:
+    """No job of a real workflow is refused for its matrix, on main or on a branch.
+
+    The class test: a matrix the mirror cannot expand fails its job before a single
+    step runs, and `--list` used to print such a job as planned.
+    """
+    refused = []
+    for path in sorted((HERE.parent / ".github/workflows").glob("*.yml")):
+        doc = GATE.load_yaml(path)  # type: ignore[attr-defined]
+        for name, job in ((doc or {}).get("jobs") or {}).items():
+            for ref in ("refs/heads/main", "refs/heads/lane/x", ""):
+                combos, reason = GATE.matrix_combinations(  # type: ignore[attr-defined]
+                    job, {"github.ref": ref}
+                )
+                if reason or not combos:
+                    refused.append(f"{path.name}:{name} at {ref!r}: {reason}")
+    assert not refused, "\n".join(refused)
+
+
+def the_plan_names_a_job_whose_matrix_does_not_expand() -> None:
+    """`--list` prints a job whose matrix is refused as a fault and exits non-zero."""
+    workflow = (
+        "jobs:\n  j:\n    strategy:\n      matrix:\n"
+        "        include: ${{ fromJSON(needs.a.outputs.m) }}\n"
+        "    steps:\n      - run: echo hi\n"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        path = _fixture(workflow, pathlib.Path(tmp) / "source")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = GATE.plan([path], fixture_authority(path.parents[2]))  # type: ignore[attr-defined]
+    assert rc == 1 and "FAULT  j" in out.getvalue(), out.getvalue()
+    assert "PLAN" not in out.getvalue(), out.getvalue()
+
+
+# The W3C jobs' include: Linux only on a pull request, a merge group and the main push,
+# macOS too on any other event.
+W3C_STYLE = (
+    "jobs:\n  w3c:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
+    "        include: ${{ fromJSON((github.event_name == 'pull_request' || "
+    "github.event_name == 'merge_group' || github.event_name == 'push' && "
+    "github.ref == 'refs/heads/main') && '[{\"os\":\"ubuntu-24.04\"}]' || "
+    '\'[{"os":"ubuntu-24.04"},{"os":"macos-15"}]\') }}\n'
+    "    steps:\n      - run: 'true'\n"
+)
+
+
+def _plan_on(workflow: str, checkout: Callable[[pathlib.Path], object]) -> tuple[int, str]:
+    """Plan a fixture whose default branch is main, after `checkout` moved its HEAD."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp) / "source"
+        path = _fixture(workflow, root)
+        fixture_git(root, "branch", "-M", "main")
+        checkout(root)
+        packet = fixture_authority(root, default_branch="main")
+        out = io.StringIO()
+        with _local_input(root), contextlib.redirect_stdout(out):
+            rc = GATE.plan([path], packet)  # type: ignore[attr-defined]
+        return rc, out.getvalue()
+
+
+def the_plan_reads_every_matrix_as_the_main_push() -> None:
+    """A lane branch or a detached HEAD plans the legs the push to main runs, nothing else.
+
+    The matrix used to be read with the local checkout's ref, so on any branch but main
+    (and on a detached HEAD, whose ref is empty) the plan listed the macOS leg of every
+    W3C job, a leg the merge queue and the main push never run.
+    """
+    checkouts: dict[str, Callable[[pathlib.Path], object]] = {
+        "main": lambda root: None,
+        "refs/heads/lane/x": lambda root: fixture_git(root, "checkout", "-q", "-b", "lane/x"),
+        "detached HEAD": lambda root: fixture_git(root, "checkout", "-q", "--detach"),
+    }
+    for where, move in checkouts.items():
+        rc, log = _plan_on(W3C_STYLE, move)
+        assert rc == 0 and "PLAN  w3c (os=ubuntu-24.04)[0]" in log, (where, log)
+        assert "macos-15" not in log, f"{where}: the plan lists a macOS leg\n{log}"
+
+
+def the_plan_faults_without_the_default_branch() -> None:
+    """A packet that does not name the default branch is a FAULT, never a guessed ref."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = _fixture(W3C_STYLE, pathlib.Path(tmp) / "source")
+        packet = fixture_authority(path.parents[2])
+        packet["primary"]["repository"]["stdout"]["base64"] = ""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = GATE.plan([path], packet)  # type: ignore[attr-defined]
+    assert rc == 1 and "FAULT: the default branch is not read" in out.getvalue(), out.getvalue()
+    assert "PLAN" not in out.getvalue(), out.getvalue()
+
+
+OTHER_HOSTS = (
+    "jobs:\n  j:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n"
+    "        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest, macos-15, macos-15-intel,"
+    " Ubuntu-22.04, self-hosted]\n"
+    "    steps:\n      - run: 'true'\n"
+)
+
+
+@contextlib.contextmanager
+def _host(here: tuple[str, str] | None) -> Iterator[None]:
+    original = GATE.host_class  # type: ignore[attr-defined]
+    GATE.host_class = lambda: here  # type: ignore[attr-defined]
+    try:
+        yield
+    finally:
+        GATE.host_class = original  # type: ignore[attr-defined]
+
+
+def a_leg_for_another_os_or_architecture_is_not_run() -> None:
+    """On an x64 Linux host only the x64 Linux legs run; every other leg is NOT RUN, by runner.
+
+    An x64 run proves nothing for arm64, and a Linux run nothing for Windows or macOS. The
+    host is injected, so the same workflow on an arm64 host runs the arm64 leg instead.
+    """
+    with _host(("Linux", "x64")):
+        rc, log = _execute(OTHER_HOSTS)
+    assert rc == 0, log
+    for runs in ("ubuntu-24.04", "Ubuntu-22.04"):
+        assert f"RUN   j (os={runs})[0]" in log, (runs, log)
+    for label in ("ubuntu-24.04-arm", "windows-latest", "macos-15", "macos-15-intel"):
+        line = f"NOT RUN  j (os={label})[0] step 0  (runs on {label} ("
+        assert line in log and "this host is Linux x64" in log, (label, log)
+    assert "NOT RUN  j (os=self-hosted)[0] step 0  (runs on self-hosted, which is not" in log, log
+    with _host(("Linux", "arm64")):
+        rc, log = _execute(OTHER_HOSTS)
+    assert rc == 0 and "RUN   j (os=ubuntu-24.04-arm)[0]" in log, log
+    assert "NOT RUN  j (os=ubuntu-24.04)[0] step 0  (runs on ubuntu-24.04 (Linux x64)" in log, log
+    with _host(None):
+        rc, log = _execute(OTHER_HOSTS)
+    assert rc == 0 and "RUN   j" not in log and "is not a runner class" in log, log
+
+
+def a_runner_the_mirror_cannot_resolve_is_not_run() -> None:
+    """No runs-on, a list, a group, an unset matrix key and an expression are NOT RUN."""
+    cases = {
+        "": "the job names no runs-on",
+        "    runs-on: [self-hosted, linux]\n": "is a list or a group",
+        "    runs-on: {group: big}\n": "is a list or a group",
+        "    runs-on: ${{ matrix.missing }}\n": "reads matrix.missing",
+        "    runs-on: ${{ inputs.runner }}\n": "is an expression the mirror does not resolve",
+    }
+    import yaml
+
+    for runs_on, reason in cases.items():
+        workflow = "jobs:\n  j:\n" + runs_on + "    steps:\n      - run: 'true'\n"
+        doc = yaml.safe_load(workflow)
+        steps = list(GATE.steps_of(doc, pathlib.Path("w.yml"), {}))  # type: ignore[attr-defined]
+        why = GATE.other_host_reason(steps[0])  # type: ignore[attr-defined]
+        assert len(steps) == 1 and reason in why and "proves nothing" in why, (runs_on, why)
+
+
+def runner_classes_follow_the_hosted_labels() -> None:
+    """The label table: ubuntu, macOS and Windows by OS and architecture; others unknown."""
+    table = {
+        "ubuntu-latest": ("Linux", "x64"),
+        "ubuntu-24.04": ("Linux", "x64"),
+        "UBUNTU-24.04-ARM": ("Linux", "arm64"),
+        "macos-15": ("macOS", "arm64"),
+        "macos-latest": ("macOS", "arm64"),
+        "macos-15-intel": ("macOS", "x64"),
+        "windows-latest": ("Windows", "x64"),
+        "windows-11-arm": ("Windows", "arm64"),
+        "self-hosted": None,
+        "ubicloud-standard-2": None,
+        "": None,
+    }
+    for label, want in table.items():
+        assert GATE.runner_class(label) == want, (label, want)  # type: ignore[attr-defined]
 
 
 def a_run_block_expression_is_substituted() -> None:
@@ -1993,7 +2299,39 @@ def local_action_and_provider_inputs_still_fault() -> None:
         assert rc == 1 and "needs.remote.outputs.version" in log and "1 failed" in log, log
 
 
+def only_the_two_control_jobs_of_ci_are_not_mirrored() -> None:
+    """`changes` and `ci-ok` of ci.yml read a hosted event; every other job is mirrored."""
+    reason = GATE.control_job_reason  # type: ignore[attr-defined]
+    assert reason("ci.yml", "changes") and reason("ci.yml", "ci-ok")
+    assert reason("ci.yml", "no_internal_drafts") == ""
+    assert reason("ci.yml", "ci__go") == ""
+    assert reason("parts.yml", "changes") == "", "parts.yml's changes job is a real check"
+    doc = GATE.load_yaml(HERE.parent / ".github/workflows/ci.yml")  # type: ignore[attr-defined]
+    jobs = {s.job.split(" ")[0] for s in GATE.steps_of(doc, pathlib.Path("ci.yml"))}  # type: ignore[attr-defined]
+    assert {"changes", "ci-ok", "no_internal_drafts"} <= jobs, "ci.yml lost a job this test names"
+
+
+def only_selects_a_job_of_ci_by_key_or_prefix() -> None:
+    """`--only no_internal_drafts` and `--only ci` (the former ci.yml) pick jobs of ci.yml."""
+    doc = GATE.load_yaml(HERE.parent / ".github/workflows/ci.yml")  # type: ignore[attr-defined]
+    path = pathlib.Path("ci.yml")
+    try:
+        GATE.ONLY_JOBS[:] = ["no_internal_drafts"]  # type: ignore[attr-defined]
+        one = {s.job for s in GATE.steps_of(doc, path)}  # type: ignore[attr-defined]
+        GATE.ONLY_JOBS[:] = ["ci"]  # type: ignore[attr-defined]
+        family = {s.job.split(" ")[0] for s in GATE.steps_of(doc, path)}  # type: ignore[attr-defined]
+    finally:
+        GATE.ONLY_JOBS[:] = []  # type: ignore[attr-defined]
+    assert one == {"no_internal_drafts"}, one
+    assert family and all(job.startswith("ci__") for job in family), family
+
+
 def main() -> int:
+    check(
+        "only the two control jobs of ci.yml are not mirrored",
+        only_the_two_control_jobs_of_ci_are_not_mirrored,
+    )
+    check("--only selects a job of ci.yml", only_selects_a_job_of_ci_by_key_or_prefix)
     check(
         "remote-only inputs retain classification and raw custody",
         remote_only_inputs_keep_their_reason_and_raw_evidence,
@@ -2134,6 +2472,32 @@ def main() -> int:
         "inputs are null on an event that carries none",
         inputs_are_null_on_an_event_that_carries_none,
     )
+    check(
+        "grouping parentheses are evaluated and calls still refused",
+        grouping_parentheses_are_evaluated_and_calls_still_refused,
+    )
+    check(
+        "a matrix include chosen by the ref expands for that ref",
+        a_matrix_include_chosen_by_the_ref_expands_for_that_ref,
+    )
+    check("every matrix of this repository expands", every_matrix_of_this_repository_expands)
+    check(
+        "the plan names a job whose matrix does not expand",
+        the_plan_names_a_job_whose_matrix_does_not_expand,
+    )
+    check(
+        "the plan reads every matrix as the main push", the_plan_reads_every_matrix_as_the_main_push
+    )
+    check("the plan faults without the default branch", the_plan_faults_without_the_default_branch)
+    check(
+        "a leg for another OS or architecture is not run",
+        a_leg_for_another_os_or_architecture_is_not_run,
+    )
+    check(
+        "a runner the mirror cannot resolve is not run",
+        a_runner_the_mirror_cannot_resolve_is_not_run,
+    )
+    check("runner classes follow the hosted labels", runner_classes_follow_the_hosted_labels)
     check("a run block expression is substituted", a_run_block_expression_is_substituted)
     check("an unevaluable expression is not run", an_unevaluable_expression_is_not_run)
     check(

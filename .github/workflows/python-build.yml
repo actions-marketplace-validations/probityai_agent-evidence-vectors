@@ -29,7 +29,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.12.8"
           python-version: "3.12"
@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           uv venv "$RUNNER_TEMP/consumer"
-          uv pip install --python "$RUNNER_TEMP/consumer" dist/*.whl
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" uv pip install --python "$RUNNER_TEMP/consumer" dist/*.whl
           cd "$RUNNER_TEMP"
           uv pip check --python "$RUNNER_TEMP/consumer"
           uv pip show --python "$RUNNER_TEMP/consumer" "$DISTRIBUTION"

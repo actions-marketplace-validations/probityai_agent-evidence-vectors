@@ -54,7 +54,7 @@ is not running the checks.
 only the checks that must hold before bytes leave the machine: the runner-label
 check, the push-range identity scan and the push-hygiene check (blob size and
 conflict markers). Remote CI runs every workflow on the pushed commit and is the
-proof; a red run after a push is fixed at once. Set `AEV_PRE_PUSH_VENUE=local`
+proof; a red run after a push gets its fix in the next commit. Set `AEV_PRE_PUSH_VENUE=local`
 (this machine) or `AEV_PRE_PUSH_VENUE=pool` (the box pool) to have the hook run
 the full workflow mirror above before the push instead.
 
@@ -82,7 +82,7 @@ worth reading before writing rather than after failing.
 | `scripts/complexity-table-gate.py` | a function whose measured complexity has drifted from the accepted-complexity table |
 | `.githooks/commit-msg` | a subject over seventy-two characters, any non-ASCII byte, an AI-attribution trailer, or project-internal jargon that will not resolve for a reader six months later |
 | `.github/workflows/dco.yml` | a commit in a pull request whose message carries no sign-off from its author. See [Signing off your commits](#signing-off-your-commits) |
-| `.github/workflows/no-internal-drafts.yml` | internal drafting notes, `DRAFT-` files, tool-state directories, absolute home paths, the website host, and private product names |
+| the `no_internal_drafts` job in `.github/workflows/ci.yml` | internal drafting notes, `DRAFT-` files, tool-state directories, absolute home paths, the website host, and private product names |
 
 **A gate's verdict may depend on the revision under test, and on nothing else on
 the machine.** Not on the clock, not on a sibling checkout, not on which files a
@@ -100,7 +100,7 @@ asked. Three of them were found here on one day:
   there, and a refusal for slack that was not there, on an untouched corpus. Sum
   in sorted order.
 - `scripts/vendor-remap-test.py` compared the vendored specification against a
-  sibling clone's WORKING TREE. A lane reduced that clone's copy from 2322 lines
+  sibling clone's WORKING TREE. Work on another branch reduced that clone's copy from 2322 lines
   to 278 and amended it three times in two hours; three branches went red at
   different times, one of whose only commits were a run-ledger entry and a fix to
   an unrelated gate. Pin the revision in `spec/VENDOR-PIN.json` and read the bytes
@@ -311,9 +311,15 @@ nothing extra here.
 your branch, run `git rebase --signoff main` and force-push the branch.
 
 The `dco/sign-off` check verifies the line on every pull request and names each
-commit that lacks one. It does not ask for a sign-off on a merge commit, on a
-commit by a bot account, or on a maintainer's own commits, which the maintainers
-license by publishing them.
+commit that lacks one. Open your pull request against `main`; `dco/sign-off`
+fails on a pull request into any other branch. On a pull request from a fork every commit needs the line,
+whoever its author email names; the one exception is a merge commit that only
+merges its two parents (`git merge` with no conflict and no further change). A
+merge in which you resolved a conflict carries your sign-off too: run
+`git commit --signoff` to conclude it, or `git merge --signoff`. On a branch of
+this repository, which only maintainers can push, the check also does not ask
+for a sign-off on a merge commit, on a commit by a bot account, or on a
+maintainer's own commits, which the maintainers license by publishing them.
 
 A sign-off is a statement a person makes. If a coding assistant or another tool
 wrote part of a change, you review the change, you are the commit's author, and

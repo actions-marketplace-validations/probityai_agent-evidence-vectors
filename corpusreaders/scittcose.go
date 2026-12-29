@@ -7,7 +7,7 @@ func init() { register(scittCose{}) }
 // scittCose is registered and NOT implemented, which is a deliberate third
 // state between "judged" and "unknown".
 //
-// The suite exists: corpora/vectors-scitt-cose/ carries 27 members and a
+// The suite exists: corpora/vectors-scitt-cose/ carries 28 members and a
 // check_vectors.py that judges them. What that checker needs, and what no
 // reader here yet supplies, is a CBOR reader: RFC 8949 decoding with the
 // deterministic map-order test of Section 4.2.1, COSE_Sign1 decoding per
@@ -29,7 +29,7 @@ type scittCose struct{}
 func (scittCose) Suite() string { return "scitt-cose-carriage-conformance" }
 
 func (s scittCose) Judge(dir string, _ []byte) (*Result, error) {
-	return nil, fmt.Errorf(
+	return nil, &JudgedElsewhereError{Suite: s.Suite(), Dir: dir, Check: "check_vectors.py", msg: fmt.Sprintf(
 		"%s declares suite %q, which this binary knows and cannot yet judge: no reader "+
 			"here carries a CBOR decoder (RFC 8949 including the Section 4.2.1 deterministic "+
 			"map order), COSE_Sign1 verification (RFC 9052, with a detached payload "+
@@ -37,5 +37,5 @@ func (s scittCose) Judge(dir string, _ []byte) (*Result, error) {
 			"identifiers, or RFC 9162 Section 2.1.3.2 inclusion-proof application. Run that "+
 			"corpus's check_vectors.py until this reader lands. This refusal is not a pass: "+
 			"a corpus nothing read is never reported as clean",
-		dir, s.Suite())
+		dir, s.Suite())}
 }

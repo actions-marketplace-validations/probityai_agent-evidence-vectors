@@ -45,9 +45,9 @@ LOCK = REPO_ROOT / "action-reference-requirements.txt"
 STAGE = REPO_ROOT / "scripts" / "action-reference-stage.py"
 INSTALL_STEP = "Install the reference verifier"
 CHECK_STEP = "Check against the reference verifier"
-RELEASE = "0.5.0"
-WHEEL_SHA = "9132d649a0b5cd570bdf3b0e0373d8b4933eadf0f587ee31c885a26dbad9a2d2"
-SDIST_SHA = "80d6c3b717a38711a102a112f6753e4937347c978347149c5c0a5246b4ffc1a9"
+RELEASE = "0.14.0"
+WHEEL_SHA = "60e381134c3748d6c6445efd80900a73f46d071760485feec839e03087b88423"
+SDIST_SHA = "73e76251a687b989cce959f0c7a629d498fa10abe131e965e20737468f986036"
 FORBIDDEN_HOST = ".".join(["get" + "prob" + "ity", "dev"])
 
 
@@ -147,11 +147,16 @@ def case_stage_is_wired_after_the_replay_and_before_the_upload(work: Path) -> No
     assert names.index(CHECK_STEP) < names.index("Upload the report")
 
 
-# The stage is verifier-mode only: the mode selector `check` is the one input that
-# may gate it, because admission mode builds no corpus report. No other input may.
+# The stage is verifier-mode only: the mode selectors `check`, `records` and
+# `expected-verdicts` are the only inputs that may gate it, because admission mode
+# and producer mode build no corpus report, and the conformance mode runs the same
+# stage on its own python -S path. No other input may.
 ALLOWED_STAGE_CONDITIONS = (
     "${{ !cancelled() }}",
     "${{ inputs.check == '' && !cancelled() }}",
+    "${{ inputs.check == '' && inputs.records == '' && !cancelled() }}",
+    "${{ inputs.check == '' && inputs.records == '' "
+    "&& inputs.expected-verdicts == '' && !cancelled() }}",
 )
 
 
@@ -324,6 +329,103 @@ def case_the_expectation_comes_from_the_corpus(work: Path) -> None:
     assert (checked, total) == (0, 1) and notes, notes
 
 
+AUDIT_RECORD = "vectors-agent-audit-record"
+# Members the pinned release disagrees with, each for one named reason, and no other. R13 and
+# R25 declare dating.delegationRoot.binding and .keyThumbprint for a key set root (corpus PR
+# 750); agent-evidence-verify 0.11.0 to 0.13.0 reported the root's result and algorithm only,
+# and 0.14.0 reads both. CS57 names a transaction at a settled amount of 0, which Section 5.9
+# of -04 refuses and 0.14.0 accepts. X15 dates an entry beside a record that cannot be read:
+# the proposed text (docs/proposals/audit-record-05-unreadable-record.md) evaluates no dating
+# there, and 0.14.0 reports the entry malformed, as Appendix B of -04 prints it. FR26 and FR30
+# state an evaluatedAt after reportedAt: the proposed text
+# (docs/proposals/audit-record-04-evaluated-at.md) allows no skew tolerance between two times
+# of one party, and 0.14.0 still allows 300 seconds there. The case below requires the stage
+# to read exactly these as disagreements, so a release that stops or starts agreeing makes the
+# case fail until the list follows it; an empty list reads M of M with FULL-RELEASE.
+AUDIT_RECORD_BEHIND: tuple[str, ...] = ("CS57", "FR26", "FR30", "X15")
+
+
+def case_the_audit_record_corpus_reads_m_of_m(work: Path) -> None:
+    """Every audit record member is routed and judged under its own text: M of M, less exactly
+    the members AUDIT_RECORD_BEHIND names, each reported as a disagreement and nothing else."""
+    manifest = json.loads((REPO_ROOT / "corpora" / AUDIT_RECORD / "MANIFEST.json").read_text())
+    total = len(manifest["vectors"])
+    proc, report = _run_stage(work, AUDIT_RECORD, total)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    lines = proc.stdout.splitlines()
+    behind = len(AUDIT_RECORD_BEHIND)
+    assert lines[0] == f"reference-checked conformance {total - behind} of {total}", lines[:5]
+    reported = sorted(m.group(1) for m in (re.match(r"^(\w+): ", x) for x in lines) if m)
+    assert reported == sorted(AUDIT_RECORD_BEHIND), reported
+    assert ("FULL-RELEASE" in lines) == (behind == 0), lines[:5]
+    assert report["reference"]["fullRelease"] is (behind == 0)
+
+
+def case_each_audit_record_member_is_judged_under_its_own_text(work: Path) -> None:
+    """A member with draftRevision is judged under the published text, one with proposed under
+    the proposed text, and a member with both labels or neither is refused, never guessed."""
+    del work
+    stage = load_stage()
+    manifest = json.loads((REPO_ROOT / "corpora" / AUDIT_RECORD / "MANIFEST.json").read_text())
+    by_text: dict[str, int] = {}
+    for entry in manifest["vectors"]:
+        text = stage.audit_record_revision(entry)
+        by_text[text] = by_text.get(text, 0) + 1
+    counts = manifest["textCounts"]
+    assert by_text == {
+        stage.AUDIT_RECORD_TEXT_PUBLISHED: counts["published"],
+        stage.AUDIT_RECORD_TEXT_PROPOSED: counts["proposed"],
+    }, by_text
+    for label in ({}, {"draftRevision": "x", "proposed": {}}):
+        try:
+            stage.audit_record_revision({"id": "m", **label})
+        except ValueError:
+            continue
+        raise AssertionError(f"a member labelled {sorted(label)} was given a text")
+
+
+def case_the_crosscheck_pin_equals_the_action_lock(work: Path) -> None:
+    """The done-corpus cross-check and the Action's second stage run one release."""
+    del work
+    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    group = project["dependency-groups"]["crosscheck"]
+    pins = [d.split(";")[0].strip() for d in group if d.startswith("agent-evidence-verify")]
+    assert pins == [f"agent-evidence-verify=={RELEASE}"], pins
+    lock = tomllib.loads((REPO_ROOT / "uv.lock").read_text(encoding="utf-8"))
+    locked = [p["version"] for p in lock["package"] if p["name"] == "agent-evidence-verify"]
+    assert locked == [RELEASE], locked
+
+
+def case_an_audit_record_expectation_comes_from_the_corpus(work: Path) -> None:
+    """A member whose declared code is changed leaves N, whether the claim type exists or not."""
+    stage = load_stage()
+    root = REPO_ROOT / "corpora" / AUDIT_RECORD
+    manifest = json.loads((root / "MANIFEST.json").read_text())
+    member = json.loads(json.dumps(next(e for e in manifest["vectors"] if e["draftId"] == "R24")))
+    member["expected"]["dating"]["codes"] = ["entry-received-after-anchor"]
+    checked, total, notes = stage.audit_record_tally([member], root)
+    assert (checked, total) == (0, 1) and notes, notes
+
+
+def case_an_audit_record_set_judged_short_is_not_checked(work: Path) -> None:
+    """A check that judged fewer records than a set member holds does not agree with it, even
+    when every record it did judge and the joint result match."""
+    stage = load_stage()
+    root = REPO_ROOT / "corpora" / AUDIT_RECORD
+    manifest = json.loads((root / "MANIFEST.json").read_text())
+    member = next(
+        e for e in manifest["vectors"]
+        if "set" in e["expected"] and e["expected"]["set"]["codes"] != ["set-unreadable"]
+    )
+    held = stage.audit_record_set_size(member, root)
+    assert held >= 2, (member["draftId"], held)
+    declared = member["expected"]["set"]
+    found = {"records": [], "set": {"verdict": declared["verdict"], "codes": declared["codes"],
+                                    "missing": declared.get("missing", [])}}
+    problems = stage.audit_record_problems(member, found, held)
+    assert any(f"0 records judged of the {held}" in p for p in problems), problems
+
+
 def _mutation_goes_red(work: Path, anchor: str, replacement: str, reason: str) -> None:
     if os.environ.get("AEV_ACTION_UNDER_TEST"):
         return
@@ -347,8 +449,12 @@ def case_a_skippable_stage_goes_red(work: Path) -> None:
     head = "    - name: Check against the reference verifier\n      id: reference\n      if: "
     _mutation_goes_red(
         work,
-        head + "${{ inputs.check == '' && !cancelled() }}",
-        head + "${{ inputs.check == '' && inputs.verifier != '' && !cancelled() }}",
+        head
+        + "${{ inputs.check == '' && inputs.records == '' "
+        + "&& inputs.expected-verdicts == '' && !cancelled() }}",
+        head
+        + "${{ inputs.check == '' && inputs.records == '' && inputs.expected-verdicts == '' "
+        + "&& inputs.verifier != '' && !cancelled() }}",
         "so it can be skipped",
     )
 
@@ -376,6 +482,11 @@ CASES: list[Callable[[Path], None]] = [
     case_the_default_corpus_is_reference_checked_in_full,
     case_dropping_a_member_kind_lowers_n,
     case_the_expectation_comes_from_the_corpus,
+    case_the_audit_record_corpus_reads_m_of_m,
+    case_each_audit_record_member_is_judged_under_its_own_text,
+    case_the_crosscheck_pin_equals_the_action_lock,
+    case_an_audit_record_expectation_comes_from_the_corpus,
+    case_an_audit_record_set_judged_short_is_not_checked,
     case_a_skippable_stage_goes_red,
     case_an_unhashed_reference_goes_red,
 ]

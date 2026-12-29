@@ -519,6 +519,32 @@ if [ "$venue" = leak ]; then
 			exit 1
 			;;
 		esac
+		# Workflow syntax, read from the pushed revision. A workflow that does not
+		# parse (a duplicated key from a merge, a missing job in needs:) makes GitHub
+		# end the run with no jobs and no check runs, so remote CI proves nothing and
+		# the batch looks failed with no log to read. Added 2026-11-23 after a
+		# duplicated run: key in ci.yml did exactly that to a batch pull request.
+		command -v actionlint > /dev/null 2>&1 || {
+			echo "pre-push: ABORT -- actionlint is not installed; the workflow syntax check could not run, so nothing was verified." >&2
+			exit 1
+		}
+		wf_dir="$guard_base/workflows-$local_sha"
+		mkdir -p "$wf_dir"
+		git -C "$src_root" archive "$local_sha" .github/workflows | tar -x -C "$wf_dir" 2> /dev/null || true
+		if [ -d "$wf_dir/.github/workflows" ]; then
+			(cd "$wf_dir" && actionlint -shellcheck= -pyflakes= .github/workflows/*.y*ml) && wf_status=0 || wf_status=$?
+			case "$wf_status" in
+			0) ;;
+			1)
+				echo "pre-push: REFUSED -- $local_ref carries a workflow GitHub would refuse to start (actionlint above)." >&2
+				exit 1
+				;;
+			*)
+				echo "pre-push: ABORT -- the workflow syntax check could not run (exit $wf_status); nothing was verified." >&2
+				exit 1
+				;;
+			esac
+		fi
 		# The secret scan the secret-scan workflow runs: same script, same
 		# pinned gitleaks, and the pushed revision's own .gitleaks.toml, over the
 		# commits this push adds. Added 2026-10-25 after CI found four findings
@@ -530,7 +556,13 @@ if [ "$venue" = leak ]; then
 			echo "pre-push: ABORT -- scripts/secret-scan.sh or .gitleaks.toml is missing from $local_sha; refusing to pass a push whose secret scan is absent." >&2
 			exit 1
 		fi
-		bash "$scan_dir/secret-scan.sh" --repo "$src_root" --config "$scan_dir/gitleaks.toml" \
+		# The scan fetches gitleaks through fetch-tool.py, which sits beside it. A
+		# revision that still downloads with curl carries no such file.
+		git -C "$src_root" show "$local_sha:scripts/fetch-tool.py" > "$scan_dir/fetch-tool.py" 2>/dev/null || rm -f "$scan_dir/fetch-tool.py"
+		# fetch-tool.py imports its retry helper from its own folder, so the helper
+		# goes beside it. A revision older than the helper carries no such file.
+		git -C "$src_root" show "$local_sha:scripts/_fetch_retry.py" > "$scan_dir/_fetch_retry.py" 2>/dev/null || rm -f "$scan_dir/_fetch_retry.py"
+		AEV_PYTHON="$source_python" bash "$scan_dir/secret-scan.sh" --repo "$src_root" --config "$scan_dir/gitleaks.toml" \
 			--range "$base..$local_sha" && secret_status=0 || secret_status=$?
 		case "$secret_status" in
 		0) ;;
@@ -544,7 +576,7 @@ if [ "$venue" = leak ]; then
 			;;
 		esac
 	done <<< "$push_lines"
-	echo "pre-push: leak, size, secret and runner-label checks passed. Remote CI is the proof for"
+	echo "pre-push: leak, size, workflow-syntax, secret and runner-label checks passed. Remote CI is the proof for"
 	echo "pre-push: everything else: watch the run for the pushed commit to its conclusion."
 	echo "pre-push:     gh run list --commit <sha>"
 	exit 0

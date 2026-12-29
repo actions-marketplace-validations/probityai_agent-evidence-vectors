@@ -15,7 +15,6 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -130,6 +129,20 @@ func (e *UnknownSuiteError) Error() string {
 		filepath.Join(e.Dir, ManifestName), e.Suite, e.Known)
 }
 
+// JudgedElsewhereError refuses a corpus whose suite this binary knows and does
+// not yet judge. Check names the file of the corpus directory that does judge it
+// (its check_vectors.py), which a step of the CI workflow runs. A caller that
+// accepts this error in place of a judgement must hold that check to exist and to
+// be run; to this binary the corpus is refused, never clean.
+type JudgedElsewhereError struct {
+	Suite string
+	Dir   string
+	Check string
+	msg   string
+}
+
+func (e *JudgedElsewhereError) Error() string { return e.msg }
+
 // Judge reads dir's manifest, selects the reader its suite names, and runs it.
 func Judge(dir string) (*Result, error) {
 	info, err := os.Stat(dir)
@@ -149,7 +162,7 @@ func Judge(dir string) (*Result, error) {
 	var head struct {
 		Suite string `json:"suite"`
 	}
-	if err := json.Unmarshal(raw, &head); err != nil {
+	if err := strictUnmarshal(raw, &head); err != nil {
 		return nil, fmt.Errorf("%s does not parse: %w", filepath.Join(dir, ManifestName), err)
 	}
 	if head.Suite == "" {

@@ -21,9 +21,37 @@
       {
         "header": "00000020176f245c72246041094d45f6a9fe368b8c598243a1ffa64ab2eca108510c0743dd096785a6a04061cd96f0e62dbb1089141633b1907cba322ce83fac3fbb48ab3872ae6affff001d8f6d0d00",
         "height": 880015
+      },
+      {
+        "header": "0000002038b27326fe605b8d12706331b51d09b93db46cfde0482aa4718dac24426b09e12e4ee7b01e2dacf91f26f890e3e0899aea212e41570058cdf48c8a436b8db9201e50ae6affff001d816d0d00",
+        "height": 880001
+      },
+      {
+        "header": "000000201e92dd233765f3f8d5699b6fb5ae9dc47c7796092cd825f10b12bf4ab0d9f779810cf9b4f05d9630f7a4f7e49b2b403a5c936fb7c246c82e9b6b7012e11f8c918a89ae6affff001d996d0d00",
+        "height": 880025
+      },
+      {
+        "header": "000000200dfc1c266381e0e5d0a99aaf9e96f052f05a3ff5756e7cb4653805ee9aea512727f318972f89b91b311d37cf645303395d61b2e188557b4bcf87d73494f3a7aa8b89ae6affff001d9a6d0d00",
+        "height": 880026
+      },
+      {
+        "header": "00000020f428a6fa3f1141a40d8bfe9b24f5c64dc32e4d84c137e14ee6b759455aa412e84f1c9e7ec9666f91dadd15bfea6a83dd734c7e0fc36fd6758e45a454fd9c9062886dae6affff001d8c6d0d00",
+        "height": 880012
+      },
+      {
+        "header": "000000200b3ed7615b40421b9c03339ad5373e7ce1751a3828aa9f0b68835d42fb0d27fd340513ed43eb66f25e3a17c2fe176b99aee8a85c9f4deb280f16e0ae1f47d32ae06fae6affff001d8d6d0d00",
+        "height": 880013
+      },
+      {
+        "header": "00000020ff5101a3502494a10bfd1241ccca1889740fda40a0baa28aad5a558cbce826ff8720a3fcd77b9de3851561ada5e827a9870dbce1faa0f35333dccf000d477c54bc75ae6affff001d936d0d00",
+        "height": 880019
+      },
+      {
+        "header": "0000002062f9c674f09846d85ec8902855ce9fdfa8b557351c149925e147fd8d9c8c21e68c43fdff78e9f3dd4e0ad8be28ecb7e5a2e0dc29bba2f0e2235dfa977f474f70e876ae6affff001d926d0d00",
+        "height": 880018
       }
     ],
-    "note": "The tree heads of the test transparency log every R member's anchors are in, as a verifier holds them by a means other than a signature: a checkpoint it already witnessed. A transparency-log anchor validates as a hash commitment when its proof, an RFC 9162 TransItem of type inclusion_proof_v2 over the leaf SHA-256(0x00 || envelopeDigest), recomputes to one of these for its logId and treeSize; its time is that head's timestamp.",
+    "note": "The tree heads of the test transparency logs the R members' anchors are in, one log and one head for each anchor, as a verifier holds them by a means other than a signature: a checkpoint it already witnessed. A transparency-log anchor validates as a hash commitment when its proof, an RFC 9162 TransItem of type inclusion_proof_v2 over the leaf SHA-256(0x00 || envelopeDigest), recomputes to one of these for its logId and treeSize; its time is that head's timestamp.",
     "treeHeads": [
       {
         "logId": "2b0601040181fd590101",
@@ -32,56 +60,98 @@
         "treeSize": 3
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590102",
         "rootHash": "e0bf037eff168f9e866b2cfa9be1e4f90bd49e15287a16a244b5d40be7942746",
         "timestamp": "2026-09-19T11:04:20Z",
         "treeSize": 5
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590103",
         "rootHash": "beb5385bde107aef181dafdc841e609220359d643175c688cca1cbe604065b45",
         "timestamp": "2026-09-19T11:04:40Z",
         "treeSize": 6
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590104",
         "rootHash": "874870c4234e98ff632fc818fcf1ebd622618636ecd3c6252bec607413f9a8cb",
         "timestamp": "2026-09-19T11:04:20Z",
         "treeSize": 7
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590105",
         "rootHash": "0818b877572b1e1c889aba09c5641c1bee85f6ff0bb94a3fcb7318873e783ecb",
         "timestamp": "2026-09-19T11:04:26Z",
         "treeSize": 8
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590106",
         "rootHash": "7f5b304f71337c99cb06ce169d4536d1f287782bcb26446c1e976fa45365eba9",
         "timestamp": "2026-09-19T11:14:12Z",
         "treeSize": 4
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590107",
         "rootHash": "9af2afb766b1290cc1bbdbe2d9bc9791c6d1cbe64b9b4e4f03d172e2af028ab2",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
       },
       {
-        "logId": "2b0601040181fd590101",
+        "logId": "2b0601040181fd590108",
         "rootHash": "57c371673f17c02746c5dff0135211b2172fa42f137a5e8bad276a230f1f97e4",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd590109",
+        "rootHash": "20e56f9de66020d9cd72165462328e78253ea3bfc19d34fbc2b27cd5c3c7380b",
+        "timestamp": "2026-09-19T11:14:11Z",
+        "treeSize": 4
+      },
+      {
+        "logId": "2b0601040181fd59010a",
+        "rootHash": "2482199c9feb7c7bdadfe21b6f89fa02935a5763335219064657f74a93ffda81",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd59010b",
+        "rootHash": "9db134c2bb89b6d212ed8212eda9b6fe8cfad7b5e44b3d6f48094fe64fd67ff2",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd59010c",
+        "rootHash": "afefb5a2bd5783b872b9b17a345fee9b4960abe71d83111ea54e456e0aa5352e",
+        "timestamp": "2026-09-19T11:05:00Z",
+        "treeSize": 3
+      },
+      {
+        "logId": "2b0601040181fd59010d",
+        "rootHash": "364d617a6b36cbc724cd560ddf87c6738336f963ba5d23d0469c6f5e9378cd4a",
         "timestamp": "2026-09-19T11:05:00Z",
         "treeSize": 3
       }
     ]
   },
-  "corpusDigest": "4e23b2657679aab1484add84ef82e6e5c2a8d681a8d93e4fe11981206efb767f",
-  "counts": {
-    "accept": 98,
-    "indeterminate": 2,
-    "reject": 125
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "otherAnswerFields": [
+      "codes"
+    ],
+    "verdictFields": [
+      "verdict"
+    ]
   },
-  "draft": "draft-gilda-audit-agent-audit-record-00",
+  "corpusDigest": "97a05d34073acdf4be916e4db2d787ace7ff019a41cdd20ed0e8ad35a0510856",
+  "counts": {
+    "accept": 128,
+    "indeterminate": 2,
+    "reject": 148
+  },
+  "draft": "draft-gilda-audit-agent-audit-record-04",
   "emptyTree": {
     "sha1": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
     "sha256": "6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321"
@@ -97,15 +167,47 @@
       "publicKey": "60b9ca613738a46a9350086999c93389e65c342482bbf65c6589d43116de5e7a"
     }
   },
-  "note": "One member per row of Appendix B of the draft, in the row's order; draftId is the row's identifier and parentDraftId its from column. The members after the last row carry draftSection: each tests a rule of that section that Appendix B carries no row for, and continues the identifier series of the rows beside it. A member carrying draftRevision is a row of that later revision's Appendix B, under the identifier it prints, and tests a rule that revision changes, so a reader conforming only to the draft named above may fail it. A member carrying aggregation lists the values of one input the decision depended on, as the producer held them: a producer's aggregation over those values must yield the entry the record carries. A member carrying predicateType is judged by a verifier configured to accept that predicate type URI in place of the one above. R1 to R9 are retained records: the file carries the envelope beside its retention entry, expected.verdict is the envelope's verdict, and expected.dating is the result of the dating check of Section 4.7.1, reported beside it and never folded into it. An accept or reject member is scored on expected.verdict. An indeterminate member is a row the draft leaves open: it carries no expected.verdict, and a verifier conforms on it by reaching any verdict its readings list. expected.codes are the reference reader's names for its first refusal, published so two implementations can compare where they stopped; the draft does not define them.",
+  "note": "One member per row of Appendix B of the draft, in the row's order; draftId is the row's identifier and parentDraftId its from column. The members after the last row carry draftSection: each tests a rule of that section that Appendix B carries no row for, and continues the identifier series of the rows beside it. Every member is published or proposed. A published member carries draftRevision, a revision listed under publishedRevisions: for a row, the first one whose Appendix B prints it; for a member carrying draftSection, the one whose section states its rule. A verifier written from the published text is scored on the published members. A proposed member carries proposed, naming the revision its rule is proposed for and the proposed text in the corpus's repository, and no draftRevision: no published revision states its rule, so it scores only a verifier that implements that proposed text, and a verifier of the published text that differs on it has not failed. A member carrying aggregation lists the values of one input the decision depended on, as the producer held them: a producer's aggregation over those values must yield the entry the record carries. A member carrying predicateType is judged by a verifier configured to accept that predicate type URI in place of the one above. R1 to R9 are retained records: the file carries the envelope beside its retention entry, expected.verdict is the envelope's verdict, and expected.dating is the result of the dating check of Section 4.7.1, reported beside it and never folded into it. An accept or reject member is scored on expected.verdict. An indeterminate member is a row the draft leaves open: it carries no expected.verdict, and a verifier conforms on it by reaching any verdict its readings list. expected.codes are the reference reader's names for its first refusal, published so two implementations can compare where they stopped; the draft does not define them.",
   "payloadType": "application/vnd.in-toto+json",
-  "predicateDocument": "https://datatracker.ietf.org/doc/draft-gilda-audit-agent-audit-record/00/",
+  "predicateDocument": "https://datatracker.ietf.org/doc/draft-gilda-audit-agent-audit-record/04/",
   "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/agent-audit-record",
+  "publishedRevisions": [
+    {
+      "revision": "draft-gilda-audit-agent-audit-record-00",
+      "sha256": "81420b90935257227212b238c3c956e51829af1d2326b4a111db00083a0967a6",
+      "text": "https://www.ietf.org/archive/id/draft-gilda-audit-agent-audit-record-00.txt"
+    },
+    {
+      "revision": "draft-gilda-audit-agent-audit-record-01",
+      "sha256": "6bcd5b2ae49fe7ee53972db0f3b349c46a1870771d29105b884323e1f94235e4",
+      "text": "https://www.ietf.org/archive/id/draft-gilda-audit-agent-audit-record-01.txt"
+    },
+    {
+      "revision": "draft-gilda-audit-agent-audit-record-02",
+      "sha256": "40ac8c0a26633827d403cad3402fabf8cbd637aa3e5bc03055d25b641e5c8a7e",
+      "text": "https://www.ietf.org/archive/id/draft-gilda-audit-agent-audit-record-02.txt"
+    },
+    {
+      "revision": "draft-gilda-audit-agent-audit-record-03",
+      "sha256": "c5d0b74686b62b5d1fd954b2dae0cf02b402c87a06efa6fc82abf8fa847ed786",
+      "text": "https://www.ietf.org/archive/id/draft-gilda-audit-agent-audit-record-03.txt"
+    },
+    {
+      "revision": "draft-gilda-audit-agent-audit-record-04",
+      "sha256": "5592994311a3db303405eacebcb203f589b7aa083d81bcdb291a3a78d4adbde6",
+      "text": "https://www.ietf.org/archive/id/draft-gilda-audit-agent-audit-record-04.txt"
+    }
+  ],
   "skewTolerance": 300,
   "suite": "agent-audit-record-conformance",
+  "textCounts": {
+    "proposed": 33,
+    "published": 245
+  },
   "vectors": [
     {
       "draftId": "A1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -119,6 +221,7 @@
     },
     {
       "draftId": "A2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -132,6 +235,7 @@
     },
     {
       "draftId": "A3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -145,6 +249,7 @@
     },
     {
       "draftId": "A4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -158,6 +263,7 @@
     },
     {
       "draftId": "A5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "voluntary",
@@ -171,6 +277,7 @@
     },
     {
       "draftId": "A6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "voluntary",
@@ -184,6 +291,7 @@
     },
     {
       "draftId": "A7",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -197,6 +305,7 @@
     },
     {
       "draftId": "A8",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -210,6 +319,7 @@
     },
     {
       "draftId": "A9",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -223,6 +333,7 @@
     },
     {
       "draftId": "A10",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -236,6 +347,7 @@
     },
     {
       "draftId": "A11",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -249,6 +361,7 @@
     },
     {
       "draftId": "A12",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -262,6 +375,7 @@
     },
     {
       "draftId": "A13",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -275,6 +389,7 @@
     },
     {
       "draftId": "A14",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -288,6 +403,7 @@
     },
     {
       "draftId": "A15",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -301,6 +417,7 @@
     },
     {
       "draftId": "A16",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -314,6 +431,7 @@
     },
     {
       "draftId": "A17",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -327,6 +445,7 @@
     },
     {
       "draftId": "A18",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -340,6 +459,7 @@
     },
     {
       "draftId": "A19",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -353,6 +473,7 @@
     },
     {
       "draftId": "A20",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -366,6 +487,7 @@
     },
     {
       "draftId": "F1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "member-missing"
@@ -382,6 +504,7 @@
     },
     {
       "draftId": "F2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "delegation-subject-inconsistent"
@@ -398,6 +521,7 @@
     },
     {
       "draftId": "F3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "arguments-digest-missing"
@@ -414,6 +538,7 @@
     },
     {
       "draftId": "F3b",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "arguments-digest-forbidden"
@@ -430,6 +555,7 @@
     },
     {
       "draftId": "F3c",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "arguments-digest-forbidden"
@@ -446,6 +572,7 @@
     },
     {
       "draftId": "F4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "request-digest-mismatch"
@@ -462,6 +589,7 @@
     },
     {
       "draftId": "F5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "external-anchor-inconsistent"
@@ -478,6 +606,7 @@
     },
     {
       "draftId": "F6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "posture-agreement-underivable"
@@ -494,6 +623,7 @@
     },
     {
       "draftId": "F7",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "remediation-order"
@@ -510,6 +640,7 @@
     },
     {
       "draftId": "T1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "effect-observed-underivable"
@@ -526,6 +657,7 @@
     },
     {
       "draftId": "T2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "signature-invalid"
@@ -542,14 +674,15 @@
     },
     {
       "draftId": "T3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "duplicate-member"
         ],
         "verdict": "malformed"
       },
-      "file": "statements/veed919afc952cff7.json",
-      "id": "veed919afc952cff7",
+      "file": "statements/v82251d8a183db7a5.json",
+      "id": "v82251d8a183db7a5",
       "kind": "reject",
       "parent": "v22ea7615379eecca",
       "parentDraftId": "A1",
@@ -558,6 +691,7 @@
     },
     {
       "draftId": "T4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "nesting-too-deep"
@@ -574,6 +708,7 @@
     },
     {
       "draftId": "T5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "unsafe-integer"
@@ -590,6 +725,7 @@
     },
     {
       "draftId": "D1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "agreement-underivable"
@@ -606,6 +742,7 @@
     },
     {
       "draftId": "D2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "agreement-reserved-value"
@@ -622,6 +759,7 @@
     },
     {
       "draftId": "D3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "agreement-underivable"
@@ -638,6 +776,7 @@
     },
     {
       "draftId": "S1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "subject-interval-mismatch"
@@ -654,6 +793,7 @@
     },
     {
       "draftId": "S2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "subject-after-root-mismatch"
@@ -670,6 +810,7 @@
     },
     {
       "draftId": "I1r",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "subject-interval-mismatch"
@@ -686,6 +827,7 @@
     },
     {
       "draftId": "TI1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "tier-overclaim-vantage"
@@ -702,6 +844,7 @@
     },
     {
       "draftId": "TI2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "tier-overclaim-commitment"
@@ -718,6 +861,7 @@
     },
     {
       "draftId": "TI3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "tier-overclaim-scope"
@@ -734,6 +878,7 @@
     },
     {
       "draftId": "TI4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "tier-overclaim-coverage"
@@ -750,6 +895,7 @@
     },
     {
       "draftId": "TI5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "tier-overclaim-binding"
@@ -766,6 +912,7 @@
     },
     {
       "draftId": "C1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "commitment-key-is-agent-signer"
@@ -782,6 +929,7 @@
     },
     {
       "draftId": "C2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "commitment-order"
@@ -798,6 +946,7 @@
     },
     {
       "draftId": "C3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "commitment-digest-mismatch"
@@ -814,6 +963,7 @@
     },
     {
       "draftId": "E1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "effect-observed-underivable"
@@ -830,6 +980,7 @@
     },
     {
       "draftId": "E2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "write-chain-broken"
@@ -846,6 +997,7 @@
     },
     {
       "draftId": "E3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "empty-tree-constant-mismatch"
@@ -862,6 +1014,7 @@
     },
     {
       "draftId": "E4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "write-chain-broken"
@@ -878,6 +1031,7 @@
     },
     {
       "draftId": "E5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "write-chain-broken"
@@ -894,6 +1048,7 @@
     },
     {
       "draftId": "E6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "write-chain-broken"
@@ -910,6 +1065,7 @@
     },
     {
       "draftId": "V1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "value-outside-vocabulary"
@@ -926,6 +1082,7 @@
     },
     {
       "draftId": "V2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "path-scope-glob"
@@ -942,6 +1099,7 @@
     },
     {
       "draftId": "V3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "write-scope-mismatch"
@@ -958,6 +1116,7 @@
     },
     {
       "draftId": "FE1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "field-evidence-keys"
@@ -974,6 +1133,7 @@
     },
     {
       "draftId": "FE2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "field-evidence-self-substrate"
@@ -990,6 +1150,7 @@
     },
     {
       "draftId": "FR1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -1003,6 +1164,7 @@
     },
     {
       "draftId": "FR2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -1016,6 +1178,7 @@
     },
     {
       "draftId": "FR3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -1029,6 +1192,7 @@
     },
     {
       "draftId": "FR4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -1042,6 +1206,7 @@
     },
     {
       "draftId": "FR5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "member-missing"
@@ -1058,6 +1223,7 @@
     },
     {
       "draftId": "FR6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "member-missing"
@@ -1074,6 +1240,7 @@
     },
     {
       "draftId": "FR7",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1090,6 +1257,7 @@
     },
     {
       "draftId": "FR8",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1106,6 +1274,7 @@
     },
     {
       "draftId": "FR9",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-result-after-decision"
@@ -1117,11 +1286,12 @@
       "kind": "reject",
       "parent": "vc500431013be1967",
       "parentDraftId": "FR1",
-      "row": "an entry whose lastResult is later than decision.reportedAt by 301 seconds, more than the skew tolerance",
+      "row": "an entry whose lastResult is later than decision.reportedAt by 301 seconds, more than the skew tolerance: the future bound takes the skew tolerance only, never the entry's maxAge, so a reading that bounds the absolute age by maxAge admits it (301 <= 3600)",
       "slug": "fr9-last-result-after-the-decision"
     },
     {
       "draftId": "FR10",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-input-repeated"
@@ -1138,6 +1308,7 @@
     },
     {
       "draftId": "FR11",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-entry-malformed"
@@ -1154,6 +1325,7 @@
     },
     {
       "draftId": "FR12",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "value-outside-vocabulary"
@@ -1170,6 +1342,7 @@
     },
     {
       "draftId": "FR13",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-entry-malformed"
@@ -1186,6 +1359,7 @@
     },
     {
       "draftId": "EV1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1202,6 +1376,7 @@
     },
     {
       "draftId": "EV2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1218,6 +1393,7 @@
     },
     {
       "draftId": "EV3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "member-missing"
@@ -1234,6 +1410,7 @@
     },
     {
       "draftId": "EV4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "value-outside-vocabulary"
@@ -1250,6 +1427,7 @@
     },
     {
       "draftId": "EV5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1266,6 +1444,7 @@
     },
     {
       "draftId": "EV6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1282,6 +1461,7 @@
     },
     {
       "draftId": "EV7",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1298,6 +1478,7 @@
     },
     {
       "draftId": "EV8",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1314,6 +1495,7 @@
     },
     {
       "draftId": "EV9",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1330,6 +1512,7 @@
     },
     {
       "draftId": "EV10",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-inconsistent"
@@ -1346,6 +1529,7 @@
     },
     {
       "draftId": "EV11",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "value-outside-vocabulary"
@@ -1362,6 +1546,7 @@
     },
     {
       "draftId": "EV12",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "evaluation-malformed"
@@ -1378,6 +1563,7 @@
     },
     {
       "draftId": "EV13",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "member-missing"
@@ -1394,6 +1580,7 @@
     },
     {
       "draftId": "OV1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "value-outside-vocabulary"
@@ -1410,6 +1597,7 @@
     },
     {
       "draftId": "OV2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "oversight-malformed"
@@ -1426,6 +1614,7 @@
     },
     {
       "draftId": "OV3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [
           "member-missing"
@@ -1442,6 +1631,7 @@
     },
     {
       "draftId": "N1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -1457,6 +1647,7 @@
     },
     {
       "draftId": "N2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": []
       },
@@ -1480,6 +1671,7 @@
     },
     {
       "draftId": "R1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1501,6 +1693,7 @@
     },
     {
       "draftId": "R2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1515,14 +1708,15 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v90581da25d334bc5.json",
-      "id": "v90581da25d334bc5",
+      "file": "retained/vef87079dcb0822fe.json",
+      "id": "vef87079dcb0822fe",
       "kind": "accept",
       "row": "A1 received from another party, receivedAt between issuedAt and the retaining party's anchor obtained on delivery; the sender's own anchor, earlier, dates it",
       "slug": "r2-received-inside-the-bracket"
     },
     {
       "draftId": "R3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1538,16 +1732,17 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v63c3424f10553015.json",
-      "id": "v63c3424f10553015",
+      "file": "retained/vc4fc7cd885990fad.json",
+      "id": "vc4fc7cd885990fad",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "receivedAt later than the retaining party's earliest anchor by 301 seconds, more than the skew tolerance",
       "slug": "r3-received-after-the-retainer-anchor"
     },
     {
       "draftId": "R4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1563,16 +1758,17 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v87c7ddc3f1d1682c.json",
-      "id": "v87c7ddc3f1d1682c",
+      "file": "retained/v49c1302955564c64.json",
+      "id": "v49c1302955564c64",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "received of true and no anchor of origin retainer: the retaining party's anchor relabelled received",
       "slug": "r4-received-without-a-retainer-anchor"
     },
     {
       "draftId": "R5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1587,14 +1783,15 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vd879ae9157235091.json",
-      "id": "vd879ae9157235091",
+      "file": "retained/v9ba7f29ca89c3630.json",
+      "id": "v9ba7f29ca89c3630",
       "kind": "accept",
       "row": "R2 with the retaining party's anchor obtained before delivery and receivedAt inside the bracket: consistent, asserted, never established",
       "slug": "r5-anchored-before-delivery"
     },
     {
       "draftId": "R6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1610,16 +1807,17 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vc656fb9dfeb30b7a.json",
-      "id": "vc656fb9dfeb30b7a",
+      "file": "retained/vc20cb3bb350d5f27.json",
+      "id": "vc20cb3bb350d5f27",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "receivedAt earlier than issuedAt by 301 seconds, more than the skew tolerance",
       "slug": "r6-received-before-issued"
     },
     {
       "draftId": "R7",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1635,8 +1833,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v50de83809c452784.json",
-      "id": "v50de83809c452784",
+      "file": "retained/va9b4103e3eb5f5dd.json",
+      "id": "va9b4103e3eb5f5dd",
       "kind": "accept",
       "parent": "vcca72e0d016c5db3",
       "parentDraftId": "R1",
@@ -1645,6 +1843,7 @@
     },
     {
       "draftId": "R8",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1657,8 +1856,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v107686579d652300.json",
-      "id": "v107686579d652300",
+      "file": "retained/v74dcd2285e397b23.json",
+      "id": "v74dcd2285e397b23",
       "kind": "accept",
       "parent": "vcca72e0d016c5db3",
       "parentDraftId": "R1",
@@ -1667,6 +1866,7 @@
     },
     {
       "draftId": "R9",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "expected": {
         "codes": [],
         "dating": {
@@ -1692,6 +1892,7 @@
     },
     {
       "draftId": "FR13b",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "draftSection": "5.4",
       "expected": {
         "codes": [
@@ -1709,6 +1910,7 @@
     },
     {
       "draftId": "FR16",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "draftSection": "5.4",
       "expected": {
         "codes": [
@@ -1726,6 +1928,7 @@
     },
     {
       "draftId": "FR17a",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "draftSection": "5.4",
       "expected": {
         "codes": [],
@@ -1740,6 +1943,7 @@
     },
     {
       "draftId": "FR17b",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "draftSection": "5.4",
       "expected": {
         "codes": [],
@@ -1754,6 +1958,7 @@
     },
     {
       "draftId": "FR17c",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "draftSection": "5.4",
       "expected": {
         "codes": [
@@ -1771,6 +1976,7 @@
     },
     {
       "draftId": "FR18",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "draftSection": "5.4",
       "expected": {
         "codes": [],
@@ -1780,11 +1986,83 @@
       "file": "statements/v8685b6576fbd0c04.json",
       "id": "v8685b6576fbd0c04",
       "kind": "accept",
-      "row": "FR1 with key-source's lastResult 300 seconds after decision.reportedAt, exactly the skew tolerance: not malformed, and an age below zero is at most maxAge, so fresh",
+      "row": "FR1 with key-source's lastResult 300 seconds after decision.reportedAt, exactly the skew tolerance: not malformed, and an age below zero is less than maxAge, so fresh",
       "slug": "fr18-last-result-inside-skew-tolerance"
     },
     {
+      "draftId": "FR19",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [
+          "unsafe-integer"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v96df9711ef367c58.json",
+      "id": "v96df9711ef367c58",
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "row": "FR1 with key-source's maxAge of 18446744073709551615, outside the I-JSON range of RFC 7493 Section 2.2: a reader on doubles rounds it and a reader on unsigned 64-bit integers takes it whole",
+      "slug": "fr19-max-age-two-to-the-64-minus-one"
+    },
+    {
+      "draftId": "FR20",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [
+          "unsafe-integer"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v5b6234a918869d9b.json",
+      "id": "v5b6234a918869d9b",
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "row": "FR1 with key-source's maxAge of 9007199254740993, which a double rounds to 9007199254740992, so two readers of one record judge two different maxAge values",
+      "slug": "fr20-max-age-two-to-the-53-plus-one"
+    },
+    {
+      "draftId": "FR20a",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [
+          "unsafe-integer"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v2c69755fbfb0dade.json",
+      "id": "v2c69755fbfb0dade",
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "row": "FR1 with key-source's maxAge of 9007199254740992, the first integer outside the I-JSON range: magnitude at or above 2^53 is refused, not only magnitude above it",
+      "slug": "fr20a-max-age-two-to-the-53"
+    },
+    {
+      "draftId": "FR20b",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/vc7fdb058600a29a2.json",
+      "id": "vc7fdb058600a29a2",
+      "kind": "accept",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "row": "FR1 with key-source's maxAge of 9007199254740991, the last integer inside the I-JSON range: fresh, so a reader that refuses before 2^53 is caught",
+      "slug": "fr20b-max-age-last-safe-integer"
+    },
+    {
       "draftId": "EV14",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
       "draftSection": "5.4",
       "expected": {
         "codes": [
@@ -1895,6 +2173,199 @@
       "parentDraftId": "FR14",
       "row": "the entry carrying the second value's lastResult beside the first value's maxAge, under evaluated: the pair the -00 rule writes, age 3600 under 60",
       "slug": "fr15-oldest-last-result-beside-smallest-max-age"
+    },
+    {
+      "draftId": "FR21",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v60d638129b92fda4.json",
+      "id": "v60d638129b92fda4",
+      "kind": "accept",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "A1 with decision.evaluatedAt 1800 seconds before decision.reportedAt and standing-source fresh at decision.evaluatedAt (2042 seconds under 3600) but older than its maxAge at decision.reportedAt (3842 seconds), under evaluated",
+      "slug": "fr21-evaluated-at-fresh-at-evaluation-stale-at-report"
+    },
+    {
+      "draftId": "FR22",
+      "expected": {
+        "codes": [
+          "evaluation-inconsistent"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v6ab6d120fb63f7cf.json",
+      "id": "v6ab6d120fb63f7cf",
+      "kind": "reject",
+      "parent": "v60d638129b92fda4",
+      "parentDraftId": "FR21",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "not-evaluated naming standing-source, which is fresh at decision.evaluatedAt: the set derived at decision.reportedAt would match it",
+      "slug": "fr22-not-evaluated-naming-input-fresh-at-evaluated-at"
+    },
+    {
+      "draftId": "FR23",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v0fce851ecdb6eca5.json",
+      "id": "v0fce851ecdb6eca5",
+      "kind": "accept",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "FR21 with standing-source one second younger than its maxAge at decision.evaluatedAt (3599 seconds under 3600)",
+      "slug": "fr23-evaluated-at-one-second-inside-max-age"
+    },
+    {
+      "draftId": "FR24",
+      "expected": {
+        "codes": [
+          "evaluation-inconsistent"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v6bd353d5c0c3a2ee.json",
+      "id": "v6bd353d5c0c3a2ee",
+      "kind": "reject",
+      "parent": "v0fce851ecdb6eca5",
+      "parentDraftId": "FR23",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "standing-source exactly its maxAge old at decision.evaluatedAt (3600 seconds under 3600), under evaluated",
+      "slug": "fr24-evaluated-at-age-equal-to-max-age"
+    },
+    {
+      "draftId": "FR25",
+      "expected": {
+        "codes": [
+          "evaluation-result-after-decision"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v1adad24a3576858f.json",
+      "id": "v1adad24a3576858f",
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "decision.evaluatedAt 301 seconds after decision.reportedAt, more than the skew tolerance, every entry fresh at either time",
+      "slug": "fr25-evaluated-at-past-skew-tolerance-after-report"
+    },
+    {
+      "draftId": "FR26",
+      "expected": {
+        "codes": [
+          "evaluation-result-after-decision"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v4b4a73f73eee6cb5.json",
+      "id": "v4b4a73f73eee6cb5",
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "decision.evaluatedAt 300 seconds after decision.reportedAt, exactly the skew tolerance: both are the decision point's times, so no tolerance applies between them",
+      "slug": "fr26-evaluated-at-at-skew-tolerance-after-report"
+    },
+    {
+      "draftId": "FR27",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [
+          "evaluation-result-after-decision"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v9f9440961ddc78fe.json",
+      "id": "v9f9440961ddc78fe",
+      "kind": "reject",
+      "parent": "v60d638129b92fda4",
+      "parentDraftId": "FR21",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "policy-source's lastResult 301 seconds after decision.evaluatedAt and before decision.reportedAt: the skew is measured to the reference time",
+      "slug": "fr27-last-result-past-skew-tolerance-after-evaluated-at"
+    },
+    {
+      "draftId": "FR28",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [
+          "evaluation-inconsistent"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vfe6e46457b0cb8ce.json",
+      "id": "vfe6e46457b0cb8ce",
+      "kind": "reject",
+      "parent": "vb2d65dfff88bebcf",
+      "parentDraftId": "FR2",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "FR2 as a record of its own (recordId differs), standing-source's age at decision.reportedAt exactly its maxAge under evaluated: malformed under the proposed boundary, where an input exactly maxAge old is stale",
+      "slug": "fr28-age-equal-to-max-age-stale-proposed"
+    },
+    {
+      "draftId": "FR29",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v9a8db1fcdcacab77.json",
+      "id": "v9a8db1fcdcacab77",
+      "kind": "accept",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "FR1 with decision.evaluatedAt equal to decision.reportedAt: a decision reported in the second it was taken",
+      "slug": "fr29-evaluated-at-equal-to-reported-at"
+    },
+    {
+      "draftId": "FR30",
+      "expected": {
+        "codes": [
+          "evaluation-result-after-decision"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v79fe1fff0f544081.json",
+      "id": "v79fe1fff0f544081",
+      "kind": "reject",
+      "parent": "vc500431013be1967",
+      "parentDraftId": "FR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "decision.evaluatedAt one second after decision.reportedAt, every entry fresh at either time",
+      "slug": "fr30-evaluated-at-one-second-after-report"
     },
     {
       "draftId": "CS1",
@@ -2065,7 +2536,7 @@
     },
     {
       "draftId": "CS10",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
       "expected": {
         "codes": [
           "consumption-key-reused"
@@ -2082,7 +2553,7 @@
     },
     {
       "draftId": "CS11",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2099,7 +2570,7 @@
     },
     {
       "draftId": "CS12",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2116,7 +2587,7 @@
     },
     {
       "draftId": "CS13",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
       "expected": {
         "codes": [
           "consumption-held-key-repeated"
@@ -2133,7 +2604,7 @@
     },
     {
       "draftId": "CS14",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
       "expected": {
         "codes": [
           "member-missing"
@@ -2150,7 +2621,7 @@
     },
     {
       "draftId": "CS15",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2167,7 +2638,7 @@
     },
     {
       "draftId": "CS16",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2184,7 +2655,7 @@
     },
     {
       "draftId": "CS17",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2210,7 +2681,7 @@
     },
     {
       "draftId": "CS18",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2232,7 +2703,7 @@
     },
     {
       "draftId": "CS19",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2254,7 +2725,7 @@
     },
     {
       "draftId": "CS20",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2278,7 +2749,7 @@
     },
     {
       "draftId": "CS21",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2302,7 +2773,7 @@
     },
     {
       "draftId": "CS22",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2325,7 +2796,7 @@
     },
     {
       "draftId": "CS23",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [
           "consumption-supersedes-self"
@@ -2342,7 +2813,7 @@
     },
     {
       "draftId": "CS24",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [
           "consumption-value-invalid"
@@ -2359,7 +2830,7 @@
     },
     {
       "draftId": "CS25",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2381,7 +2852,7 @@
     },
     {
       "draftId": "CS26",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2403,7 +2874,7 @@
     },
     {
       "draftId": "CS27",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2425,7 +2896,7 @@
     },
     {
       "draftId": "CS28",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2448,7 +2919,7 @@
     },
     {
       "draftId": "CS29",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2471,7 +2942,7 @@
     },
     {
       "draftId": "CS30",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2496,7 +2967,7 @@
     },
     {
       "draftId": "CS31",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2520,7 +2991,7 @@
     },
     {
       "draftId": "CS32",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2544,7 +3015,7 @@
     },
     {
       "draftId": "CS33",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2566,7 +3037,7 @@
     },
     {
       "draftId": "CS34",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2583,7 +3054,7 @@
     },
     {
       "draftId": "CS35",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [
           "consumption-value-invalid"
@@ -2600,7 +3071,7 @@
     },
     {
       "draftId": "CS36",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [
           "consumption-value-invalid"
@@ -2617,7 +3088,7 @@
     },
     {
       "draftId": "CS37",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [
           "consumption-unit-ambiguous"
@@ -2634,7 +3105,7 @@
     },
     {
       "draftId": "CS38",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2658,7 +3129,7 @@
     },
     {
       "draftId": "CS39",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2682,7 +3153,7 @@
     },
     {
       "draftId": "CS40",
-      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
         "codes": [],
         "derivedTier": "authoritative",
@@ -2975,6 +3446,34 @@
       "slug": "cs54-set-zero-settlement-released-at-the-deadline"
     },
     {
+      "draftId": "CS55",
+      "draftSection": "5.9",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "set": {
+          "codes": [
+            "consumption-set-release-unshown"
+          ],
+          "verdict": "malformed",
+          "withinLimit": [
+            true,
+            true
+          ]
+        },
+        "verdict": "valid"
+      },
+      "file": "sets/vbd2992f86e8a44a2.json",
+      "id": "vbd2992f86e8a44a2",
+      "kind": "accept",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-deadline-boundary.md"
+      },
+      "row": "CS53 where the later record is dated at the permit's deadline: each record valid, the set malformed, under the proposed reading that a record must be dated after the deadline to release the hold",
+      "slug": "cs55-set-zero-settlement-released-at-deadline-proposed"
+    },
+    {
       "draftId": "A21",
       "draftRevision": "draft-gilda-audit-agent-audit-record-01",
       "expected": {
@@ -2989,6 +3488,40 @@
       "parentDraftId": "A1",
       "row": "A1 with agent.authentication of api-key, a bearer secret presented with the request that is not an OAuth access token; authentication is outside the request digest",
       "slug": "a21-authentication-api-key"
+    },
+    {
+      "draftId": "A22",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.3",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v7897d5824b83feb8.json",
+      "id": "v7897d5824b83feb8",
+      "kind": "accept",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "A1 with issuedAt written with a +02:00 offset, the same instant as A1: an RFC 3339 date-time in any offset is accepted, and Z is only what a producer SHOULD write",
+      "slug": "a22-issued-at-offset-not-z"
+    },
+    {
+      "draftId": "A23",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "4.2",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v420e5d813d8a636f.json",
+      "id": "v420e5d813d8a636f",
+      "kind": "accept",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "A1 with both subject names unlike the correlation identifier and unlike each other, the digests unchanged: a verifier binds on the digest map and never reads either name",
+      "slug": "a23-subject-names-differ"
     },
     {
       "draftId": "SQ1",
@@ -3105,10 +3638,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/ve38383b5fa8cfbe2.json",
-      "id": "ve38383b5fa8cfbe2",
+      "file": "retained/v5aeee4924e0435da.json",
+      "id": "v5aeee4924e0435da",
       "kind": "accept",
-      "parent": "v90581da25d334bc5",
+      "parent": "vef87079dcb0822fe",
       "parentDraftId": "R2",
       "row": "the retaining party's anchor is opentimestamps, its block header time 600 seconds earlier than receivedAt: inside the 7200 seconds an opentimestamps time allows",
       "slug": "r10-opentimestamps-retainer-anchor"
@@ -3131,10 +3664,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v601ab32149827ed3.json",
-      "id": "v601ab32149827ed3",
+      "file": "retained/vdec30ca34f923087.json",
+      "id": "vdec30ca34f923087",
       "kind": "accept",
-      "parent": "ve38383b5fa8cfbe2",
+      "parent": "v5aeee4924e0435da",
       "parentDraftId": "R10",
       "row": "the block header time earlier than receivedAt by 7201 seconds, more than the 7200 seconds an opentimestamps time allows",
       "slug": "r11-opentimestamps-header-too-early"
@@ -3173,6 +3706,8 @@
           "datedAt": "2026-09-19T11:05:00Z",
           "delegationRoot": {
             "algorithm": "Ed25519",
+            "binding": "not-established",
+            "keyThumbprint": "vM9ymo2m7Td_6D93isEvtcG3rLNNt-RueDwWy6PvdzI",
             "result": "established"
           },
           "entry": "well-formed"
@@ -3180,8 +3715,8 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v5fdda90f44e68c91.json",
-      "id": "v5fdda90f44e68c91",
+      "file": "retained/va748334b89efd250.json",
+      "id": "va748334b89efd250",
       "kind": "accept",
       "row": "R1 for a record carrying delegation.rootDigest, with a delegation-root element whose digest equals it: the root established, its algorithm read off the element",
       "slug": "r13-delegation-root-established"
@@ -3202,10 +3737,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/v3bcc3efbad13217b.json",
-      "id": "v3bcc3efbad13217b",
+      "file": "retained/vd5bb308d97ba6588.json",
+      "id": "vd5bb308d97ba6588",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "row": "the delegation-root element omitted: the root not established, never a pass",
       "slug": "r14-delegation-root-element-omitted"
@@ -3228,10 +3763,10 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vd41f53ed499a1780.json",
-      "id": "vd41f53ed499a1780",
+      "file": "retained/v097d3febb26e4765.json",
+      "id": "v097d3febb26e4765",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "row": "the delegation-root element carries another key set, whose digest is unequal to delegation.rootDigest",
       "slug": "r15-delegation-root-digest-unequal"
@@ -3259,6 +3794,279 @@
       "parentDraftId": "R1",
       "row": "the only anchor an opentimestamps proof whose path runs from envelopeDigest through a Merkle tree the retaining party built and a Bitcoin transaction carrying its root to the block header",
       "slug": "r16-opentimestamps-through-own-tree"
+    },
+    {
+      "draftId": "R19",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "4.7.1",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:04:20Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed",
+          "receipt": "asserted-consistent"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v2e101250914214fb.json",
+      "id": "v2e101250914214fb",
+      "kind": "accept",
+      "parent": "vef87079dcb0822fe",
+      "parentDraftId": "R2",
+      "row": "receivedAt later than the retaining party's earliest anchor by exactly 300 seconds, the skew tolerance: well-formed, the pair of R3",
+      "slug": "r19-received-at-skew-after-the-retainer-anchor"
+    },
+    {
+      "draftId": "R20",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "4.7.1",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:04:20Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed",
+          "receipt": "asserted-consistent"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v3be19a60b2f06f88.json",
+      "id": "v3be19a60b2f06f88",
+      "kind": "accept",
+      "parent": "vef87079dcb0822fe",
+      "parentDraftId": "R2",
+      "row": "receivedAt earlier than issuedAt by exactly 300 seconds, the skew tolerance: well-formed, the pair of R6",
+      "slug": "r20-received-at-skew-before-issued"
+    },
+    {
+      "draftId": "R21",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "4.7.1",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:14:11Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v7e5afe0aca45b84d.json",
+      "id": "v7e5afe0aca45b84d",
+      "kind": "accept",
+      "parent": "vcca72e0d016c5db3",
+      "parentDraftId": "R1",
+      "row": "the retaining party's first anchor exactly 600 seconds after issuedAt, anchorWithin plus the skew tolerance: well-formed, the pair of R7",
+      "slug": "r21-retainer-anchor-on-the-late-bound"
+    },
+    {
+      "draftId": "R22",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftSection": "4.7.1",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T09:04:30Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed",
+          "receipt": "asserted-consistent"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vf3481dcaf317a47f.json",
+      "id": "vf3481dcaf317a47f",
+      "kind": "accept",
+      "parent": "v5aeee4924e0435da",
+      "parentDraftId": "R10",
+      "row": "the block header time earlier than receivedAt by exactly 7200 seconds: well-formed, the pair of R11",
+      "slug": "r22-opentimestamps-header-exactly-7200-early"
+    },
+    {
+      "draftId": "R23",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftSection": "4.7.1",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:04:20Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed",
+          "receipt": "asserted-consistent"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v44487bb224b4b1c3.json",
+      "id": "v44487bb224b4b1c3",
+      "kind": "accept",
+      "parent": "v5aeee4924e0435da",
+      "parentDraftId": "R10",
+      "row": "the retaining party's opentimestamps block time exactly anchorWithin plus 7200 seconds after receivedAt: the allowance an opentimestamps time takes applies to the late bound too, so the entry is well-formed",
+      "slug": "r23-opentimestamps-late-bound-exact"
+    },
+    {
+      "draftId": "R24",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftSection": "4.7.1",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-anchor-late"
+          ],
+          "datedAt": "2026-09-19T11:04:20Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vcd3e4f06ec87dd4c.json",
+      "id": "vcd3e4f06ec87dd4c",
+      "kind": "accept",
+      "parent": "v44487bb224b4b1c3",
+      "parentDraftId": "R23",
+      "row": "the block time one second later than R23's, past anchorWithin plus the 7200 seconds",
+      "slug": "r24-opentimestamps-late-bound-one-second-past"
+    },
+    {
+      "draftId": "R25",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "algorithm": "P-256",
+            "binding": "not-established",
+            "keyThumbprint": "Yt-C6O77Lc2PzQQFvQCgB4ZPtIFpPZ_B3M_jpwd5et0",
+            "result": "established"
+          },
+          "entry": "well-formed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v9a0ec79eceb6d360.json",
+      "id": "v9a0ec79eceb6d360",
+      "kind": "accept",
+      "parent": "va748334b89efd250",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding one P-256 key and no certificate: the key, its JWK curve P-256 as the algorithm and its thumbprint as recorded, and its binding to a party not established, never a pass",
+      "slug": "r25-delegation-root-key-set-without-certificate"
+    },
+    {
+      "draftId": "R26",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vd1075149c3ff9c75.json",
+      "id": "vd1075149c3ff9c75",
+      "kind": "accept",
+      "parent": "va748334b89efd250",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding one X25519 key, a curve for key agreement that no signature algorithm uses: the key set names none of the five curves, so the entry is malformed and the root not established",
+      "slug": "r26-delegation-root-key-set-x25519"
+    },
+    {
+      "draftId": "R27",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vbfbae75ff661a980.json",
+      "id": "vbfbae75ff661a980",
+      "kind": "accept",
+      "parent": "va748334b89efd250",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set holding R13's Ed25519 key beside R25's P-256 key: the keys name two curves, so the entry is malformed and the root not established",
+      "slug": "r27-delegation-root-key-set-two-curves"
+    },
+    {
+      "draftId": "R28",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [
+            "entry-delegation-root-unreadable"
+          ],
+          "datedAt": "2026-09-19T11:05:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "malformed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/vc1152f5c07a4dfff.json",
+      "id": "vc1152f5c07a4dfff",
+      "kind": "accept",
+      "parent": "va748334b89efd250",
+      "parentDraftId": "R13",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-delegation-root-binding.md"
+      },
+      "row": "R13 with the root a key set whose keys array holds no key: the set names no curve, so the entry is malformed and the root not established",
+      "slug": "r28-delegation-root-key-set-empty"
     },
     {
       "draftId": "IS1",
@@ -3293,6 +4101,41 @@
       "parentDraftId": "A1",
       "row": "issuedAt one day earlier than effect.interval.sealedAt, on a day before the interval opened",
       "slug": "is2-issued-one-day-before-sealed"
+    },
+    {
+      "draftId": "IS3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
+      "draftSection": "5.1",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v8b9d4c256982ebac.json",
+      "id": "v8b9d4c256982ebac",
+      "kind": "accept",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "issuedAt the same instant as effect.interval.sealedAt, written with a -05:00 offset: as text it sorts earlier than sealedAt, as an instant it is equal to it, and the record is refused only when issuedAt is earlier",
+      "slug": "is3-issued-at-sealed-instant-negative-offset"
+    },
+    {
+      "draftId": "IS4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
+      "draftSection": "5.1",
+      "expected": {
+        "codes": [
+          "issued-before-sealed"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vad8cb0ccae638105.json",
+      "id": "vad8cb0ccae638105",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "issuedAt one hour earlier than effect.interval.sealedAt as an instant, written with a +02:00 offset: as text it sorts later than sealedAt, so only a comparison of the two instants refuses it",
+      "slug": "is4-issued-before-sealed-positive-offset"
     },
     {
       "draftId": "PS1",
@@ -3330,6 +4173,7 @@
     },
     {
       "draftId": "PS1b",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "5.4",
       "expected": {
         "codes": [
@@ -3344,16 +4188,37 @@
       "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
       "readings": [
         {
-          "rationale": "draft-jackson-wimse-evaluation-05 Section 3: a verifier must not use an input at or past its horizon, its as-of time plus the pinned maximum age, so at an age equal to maxAge the input is unavailable and not-evaluated naming it is the record required. The reading if this draft adopts that boundary (an input is fresh when its age is less than maxAge, and FR2 becomes malformed)",
+          "rationale": "draft-jackson-wimse-evaluation-05 Section 3: a verifier must not use an input at or past its horizon, its as-of time plus the pinned maximum age, so at an age equal to maxAge the input is unavailable and not-evaluated naming it is the record required. The reading of the text proposed for revision 05, which adopts that boundary (PS1c)",
           "verdict": "valid"
         },
         {
-          "rationale": "Section 5.4 of draft-gilda-audit-agent-audit-record-03 as filed: an age equal to maxAge is fresh (FR2), so the derived unavailable set is empty and a not-evaluated record naming the input fails the recompute of Section 4.6. The reading if draft-jackson-wimse-evaluation adopts this draft's boundary (past its horizon, in place of at or past)",
+          "rationale": "Section 5.4 of draft-gilda-audit-agent-audit-record-04: an age equal to maxAge is fresh (FR2), so the derived unavailable set is empty and a not-evaluated record naming the input fails the recompute of Section 4.6",
           "verdict": "malformed"
         }
       ],
       "row": "principal-standing-source exactly at maxAge (age 3600 under 3600) and not answering, still not-evaluated naming it: open between draft-jackson-wimse-evaluation-05 Section 3 and this section",
       "slug": "ps1b-principal-standing-age-equal-to-max-age"
+    },
+    {
+      "draftId": "PS1c",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/vcc629e8ea49174d2.json",
+      "id": "vcc629e8ea49174d2",
+      "kind": "accept",
+      "parent": "vd96413ec87814d0b",
+      "parentDraftId": "PS1",
+      "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-evaluated-at.md"
+      },
+      "row": "PS1b as a record of its own (recordId differs): principal-standing-source exactly at maxAge and not answering, not-evaluated naming it, valid under the proposed boundary, where an input exactly maxAge old is stale",
+      "slug": "ps1c-principal-standing-age-equal-to-max-age-proposed"
     },
     {
       "draftId": "PS3",
@@ -3405,6 +4270,24 @@
       "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
       "row": "the commitment current and the proof missing or not verifying against it: the commitment does not establish standing, and the record is evaluated with deny as PS4, never not-evaluated, its entry the commitment's as-of time",
       "slug": "ps5-principal-standing-commitment-proof-missing"
+    },
+    {
+      "draftId": "PS6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "5.4",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v3d6a338735efa881.json",
+      "id": "v3d6a338735efa881",
+      "kind": "accept",
+      "parent": "vb381c43905c8cb8b",
+      "parentDraftId": "PS5",
+      "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record",
+      "row": "the proof built against a commitment from a publisher outside the relying party's pin: that commitment is never an input, the entry carries the as-of time of the pinned publisher's commitment the decision point held, and the record is evaluated with deny as PS5 (none held from the pinned publisher is PS3)",
+      "slug": "ps6-principal-standing-commitment-publisher-not-pinned"
     },
     {
       "draftId": "PR1",
@@ -3591,6 +4474,318 @@
       "slug": "pr11-principal-member-unknown"
     },
     {
+      "draftId": "PR12",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/vb49f0606c23539b2.json",
+      "id": "vb49f0606c23539b2",
+      "kind": "accept",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1 whose token expired at 11:00:02, four minutes before decision.reportedAt and within the skew tolerance",
+      "slug": "pr12-principal-expired-within-skew"
+    },
+    {
+      "draftId": "PR13",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/vf7325eb15572e6e0.json",
+      "id": "vf7325eb15572e6e0",
+      "kind": "accept",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1 whose token was issued at 11:08:02, four minutes after decision.reportedAt and within the skew tolerance",
+      "slug": "pr13-principal-issued-within-skew"
+    },
+    {
+      "draftId": "PR14",
+      "expected": {
+        "codes": [
+          "principal-expired"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v7c684b4e9bf52257.json",
+      "id": "v7c684b4e9bf52257",
+      "kind": "reject",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1 whose token expired at 10:59:01, 301 seconds before decision.reportedAt: one second past the skew tolerance",
+      "slug": "pr14-principal-expired-past-skew"
+    },
+    {
+      "draftId": "PR15",
+      "expected": {
+        "codes": [
+          "principal-not-yet-valid"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vdec92f24acb52644.json",
+      "id": "vdec92f24acb52644",
+      "kind": "reject",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1 whose token was issued at 11:09:03, 301 seconds after decision.reportedAt: one second past the skew tolerance",
+      "slug": "pr15-principal-issued-past-skew"
+    },
+    {
+      "draftId": "PR16",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/vcd1aa59f3085f0ad.json",
+      "id": "vcd1aa59f3085f0ad",
+      "kind": "accept",
+      "parent": "v717e1bb82abc81e9",
+      "parentDraftId": "PR2",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR2 where the principal's subject is the issuer's own identifier for the client, not its client_id, as RFC 9068 Section 2.2 allows: valid, a verifier does not compare them",
+      "slug": "pr16-principal-system-subject-not-client-id"
+    },
+    {
+      "draftId": "PR17",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/vc4e4ad35a6a3310c.json",
+      "id": "vc4e4ad35a6a3310c",
+      "kind": "accept",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1 from an Okta org issuer, identityProvider okta: the declared value agrees with the provider the issuer's host names",
+      "slug": "pr12-principal-provider-derived"
+    },
+    {
+      "draftId": "PR18",
+      "expected": {
+        "codes": [
+          "principal-provider-mismatch"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v9a48f965d616037b.json",
+      "id": "v9a48f965d616037b",
+      "kind": "reject",
+      "parent": "vc4e4ad35a6a3310c",
+      "parentDraftId": "PR17",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR17 declaring identityProvider auth0 for an issuer whose host names Okta",
+      "slug": "pr13-principal-provider-contradicts-issuer"
+    },
+    {
+      "draftId": "PR19",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v65c8c31f78a03e4c.json",
+      "id": "v65c8c31f78a03e4c",
+      "kind": "accept",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1, whose issuer is a custom domain no host or path rule names, with identityProvider okta: accepted as declared, not derived",
+      "slug": "pr14-principal-provider-declared-custom-domain"
+    },
+    {
+      "draftId": "PR20",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v50d0022729a064de.json",
+      "id": "v50d0022729a064de",
+      "kind": "accept",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1 with identityProvider self_issued: the deploying party runs the issuer, so no third party vouches for the principal",
+      "slug": "pr15-principal-provider-self-issued"
+    },
+    {
+      "draftId": "PR21",
+      "expected": {
+        "codes": [
+          "principal-provider-mismatch"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v3daa568aa4b0447b.json",
+      "id": "v3daa568aa4b0447b",
+      "kind": "reject",
+      "parent": "v50d0022729a064de",
+      "parentDraftId": "PR20",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR20 from the OpenID self-issued issuer declaring identityProvider okta: a self-issued principal cannot be presented as vouched for by a third party",
+      "slug": "pr16-principal-self-issued-declared-third-party"
+    },
+    {
+      "draftId": "PR22",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/v92bdf3a4f0126cba.json",
+      "id": "v92bdf3a4f0126cba",
+      "kind": "accept",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1 with pinnedThumbprint equal to keyThumbprint: the client pinned the issuer's key before its first call",
+      "slug": "pr17-principal-key-pinned"
+    },
+    {
+      "draftId": "PR23",
+      "expected": {
+        "codes": [
+          "principal-pin-mismatch"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v2b236598931a7aa6.json",
+      "id": "v2b236598931a7aa6",
+      "kind": "reject",
+      "parent": "v92bdf3a4f0126cba",
+      "parentDraftId": "PR22",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR22 whose pinnedThumbprint is the thumbprint of the issuer's Ed25519 key while key is its P-256 key: the pin does not hold",
+      "slug": "pr18-principal-pin-mismatch"
+    },
+    {
+      "draftId": "PR24",
+      "expected": {
+        "codes": [
+          "principal-malformed"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vcbdf2b412525be4d.json",
+      "id": "vcbdf2b412525be4d",
+      "kind": "reject",
+      "parent": "v92bdf3a4f0126cba",
+      "parentDraftId": "PR22",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR22 whose pinnedThumbprint carries base64 padding: not an RFC 7638 thumbprint in base64url without padding",
+      "slug": "pr19-principal-pin-malformed"
+    },
+    {
+      "draftId": "PR25",
+      "expected": {
+        "codes": [
+          "principal-malformed"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v486f4b19f1ca0713.json",
+      "id": "v486f4b19f1ca0713",
+      "kind": "reject",
+      "parent": "v65c8c31f78a03e4c",
+      "parentDraftId": "PR19",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR19 with identityProvider google, a value the closed set does not name",
+      "slug": "pr20-principal-provider-unregistered"
+    },
+    {
+      "draftId": "PR26",
+      "expected": {
+        "codes": [],
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "statements/vcf322ae71fe5361e.json",
+      "id": "vcf322ae71fe5361e",
+      "kind": "accept",
+      "parent": "v25048425b3cf4235",
+      "parentDraftId": "PR1",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR1 from a Microsoft Entra issuer with identityProvider entra and the key pinned: both members present",
+      "slug": "pr21-principal-entra-pinned"
+    },
+    {
+      "draftId": "PR27",
+      "expected": {
+        "codes": [
+          "principal-provider-mismatch"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/vfac2b6a41b33b12d.json",
+      "id": "vfac2b6a41b33b12d",
+      "kind": "reject",
+      "parent": "vc4e4ad35a6a3310c",
+      "parentDraftId": "PR17",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-04-principal.md"
+      },
+      "row": "PR17 from a Keycloak realm issuer declaring identityProvider other: other cannot replace the provider the issuer's path names",
+      "slug": "pr22-principal-provider-other-hides-derived"
+    },
+    {
       "draftId": "DS1",
       "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "expected": {
@@ -3759,6 +4954,7 @@
     },
     {
       "draftId": "X1",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "draftSection": "4.1.1",
       "expected": {
         "codes": [
@@ -3776,6 +4972,7 @@
     },
     {
       "draftId": "X2",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.6",
       "expected": {
         "codes": [
@@ -3793,6 +4990,7 @@
     },
     {
       "draftId": "X3",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.3",
       "expected": {
         "codes": [
@@ -3810,6 +5008,7 @@
     },
     {
       "draftId": "X4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "draftSection": "4.8",
       "expected": {
         "codes": [
@@ -3827,6 +5026,7 @@
     },
     {
       "draftId": "X5",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "draftSection": "4.8",
       "expected": {
         "codes": [
@@ -3844,6 +5044,7 @@
     },
     {
       "draftId": "X6",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "draftSection": "5.9",
       "expected": {
         "codes": [
@@ -3861,6 +5062,7 @@
     },
     {
       "draftId": "X7",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "draftSection": "5.9",
       "expected": {
         "codes": [
@@ -3878,6 +5080,7 @@
     },
     {
       "draftId": "X8",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.2",
       "expected": {
         "codes": [
@@ -3895,6 +5098,7 @@
     },
     {
       "draftId": "X9",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.4",
       "expected": {
         "codes": [
@@ -3912,6 +5116,7 @@
     },
     {
       "draftId": "X10",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.6",
       "expected": {
         "codes": [
@@ -3929,6 +5134,7 @@
     },
     {
       "draftId": "X11",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.7",
       "expected": {
         "codes": [],
@@ -3954,6 +5160,7 @@
     },
     {
       "draftId": "X12",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.7",
       "expected": {
         "codes": [],
@@ -3980,6 +5187,7 @@
     },
     {
       "draftId": "X13",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.7",
       "expected": {
         "codes": [],
@@ -4006,6 +5214,7 @@
     },
     {
       "draftId": "X14",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.7",
       "expected": {
         "codes": [],
@@ -4022,17 +5231,17 @@
         "derivedTier": "authoritative",
         "verdict": "valid"
       },
-      "file": "retained/vfb3f83b35b6cadd4.json",
-      "id": "vfb3f83b35b6cadd4",
+      "file": "retained/v002bf5f0e3ed65a6.json",
+      "id": "v002bf5f0e3ed65a6",
       "kind": "accept",
-      "parent": "v5fdda90f44e68c91",
+      "parent": "va748334b89efd250",
       "parentDraftId": "R13",
       "row": "the delegation-root element's value not base64",
       "slug": "x14-root-element-not-base64"
     },
     {
       "draftId": "X15",
-      "draftSection": "4.6",
+      "draftSection": "4.7.1",
       "expected": {
         "codes": [
           "not-parseable"
@@ -4044,7 +5253,7 @@
           "delegationRoot": {
             "result": "not-established"
           },
-          "entry": "malformed"
+          "entry": "not-evaluated"
         },
         "verdict": "malformed"
       },
@@ -4053,11 +5262,16 @@
       "kind": "reject",
       "parent": "vcca72e0d016c5db3",
       "parentDraftId": "R1",
-      "row": "the retained record's payload not JSON: the record malformed and the dating unreadable",
+      "proposed": {
+        "revision": "draft-gilda-audit-agent-audit-record-05",
+        "text": "docs/proposals/audit-record-05-unreadable-record.md"
+      },
+      "row": "the retained record's payload not JSON: the record malformed and, with no issuedAt to read, the dating check not evaluated",
       "slug": "x15-retained-record-unparseable"
     },
     {
       "draftId": "X16",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-03",
       "draftSection": "4.7",
       "expected": {
         "codes": [
@@ -4084,6 +5298,7 @@
     },
     {
       "draftId": "X17",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "draftSection": "4.9",
       "expected": {
         "codes": [],
@@ -4105,6 +5320,7 @@
     },
     {
       "draftId": "X18",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
       "draftSection": "4.9",
       "expected": {
         "codes": [
@@ -4125,6 +5341,127 @@
       "parentDraftId": "A1",
       "row": "a set whose two records are each malformed under IS1 and IS2",
       "slug": "x18-set-of-malformed-records"
+    },
+    {
+      "draftId": "T3b",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "4.1.2",
+      "expected": {
+        "codes": [
+          "duplicate-member"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v532e7b3fb0b8fc1e.json",
+      "id": "v532e7b3fb0b8fc1e",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "T3 with the two occurrences in the other order: the signature covers the Statement a parser that keeps the first occurrence is left with",
+      "slug": "t3b-member-repeated-first-occurrence-signed"
+    },
+    {
+      "draftId": "CS57",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+      "draftSection": "5.9",
+      "expected": {
+        "codes": [
+          "consumption-value-invalid"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v916de625630f812d.json",
+      "id": "v916de625630f812d",
+      "kind": "reject",
+      "parent": "vc5944d012d8f4ad0",
+      "parentDraftId": "CS50",
+      "row": "CS50 where settled still carries amount 0 and names a transaction: a settlement of 0 sends none, so the empty string is the only value there",
+      "slug": "cs57-zero-settlement-names-a-transaction"
+    },
+    {
+      "draftId": "C4",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+      "draftSection": "5.7",
+      "expected": {
+        "codes": [
+          "commitment-order"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v6b808af2a912026a.json",
+      "id": "v6b808af2a912026a",
+      "kind": "reject",
+      "parent": "v22ea7615379eecca",
+      "parentDraftId": "A1",
+      "row": "committedAt equal to openedAt: a commitment precedes the interval strictly, and C2 is one second past the bound this one sits on",
+      "slug": "c4-committed-when-the-interval-opens"
+    },
+    {
+      "draftId": "CS56",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-02",
+      "draftSection": "5.9",
+      "expected": {
+        "codes": [
+          "consumption-key-reused"
+        ],
+        "verdict": "malformed"
+      },
+      "file": "statements/v8a9e26fbe32f17fc.json",
+      "id": "v8a9e26fbe32f17fc",
+      "kind": "reject",
+      "parent": "v9b00b354248b297c",
+      "parentDraftId": "CS4",
+      "row": "CS4 with requested 20000 where the held entry's amount is 12000, its operationKey and requestDigest the held entry's: a retry is not counted, so the 8000 above the held amount would be in no total",
+      "slug": "cs56-held-key-and-request-with-another-amount"
+    },
+    {
+      "draftId": "R29",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftSection": "4.7.2",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v43cb2ec90fb40160.json",
+      "id": "v43cb2ec90fb40160",
+      "kind": "accept",
+      "parent": "va737fb3f9f927f4b",
+      "parentDraftId": "R16",
+      "row": "the only anchor an opentimestamps proof that names one block and commits to the Merkle root of the next: it does not validate at the height it names, so it dates nothing and makes nothing malformed",
+      "slug": "r29-opentimestamps-root-of-another-block"
+    },
+    {
+      "draftId": "R30",
+      "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+      "draftSection": "4.7.2",
+      "expected": {
+        "codes": [],
+        "dating": {
+          "codes": [],
+          "datedAt": "2026-09-19T11:50:00Z",
+          "delegationRoot": {
+            "result": "not-established"
+          },
+          "entry": "well-formed"
+        },
+        "derivedTier": "authoritative",
+        "verdict": "valid"
+      },
+      "file": "retained/v68ae7d1ecfcc57df.json",
+      "id": "v68ae7d1ecfcc57df",
+      "kind": "accept",
+      "parent": "va737fb3f9f927f4b",
+      "parentDraftId": "R16",
+      "row": "two opentimestamps anchors, the block with the lower height carrying the later header time: ordered by height, so the record is dated at the lower block's time",
+      "slug": "r30-opentimestamps-heights-against-header-times"
     }
   ]
 }

@@ -55,10 +55,11 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from . import a2ajcs
+from . import a2ajcs, boundedrun, strictjson
+from .identifiers import identifier, same_identifier
 
 SUITE = "converted-argument-binding/v1"
-CONTRACT_ID = ("https://probityai.github.io/agent-evidence-observer/contract/"
+CONTRACT_ID = identifier("agent-evidence-observer/contract/"
                "converted-argument-binding/v1")
 ALLOW, DENY = "allow", "deny"
 EXIT_FOR = {ALLOW: 0, DENY: 1}
@@ -127,7 +128,7 @@ class Case:
     """One case directory: its record and the bytes of each argument file."""
 
     def __init__(self, record_path: Path) -> None:
-        self.record: dict[str, Any] = json.loads(record_path.read_text(encoding="utf-8"))
+        self.record: dict[str, Any] = strictjson.loads(record_path.read_text(encoding="utf-8"))
         directory = record_path.parent
         self.files: dict[str, bytes | None] = {
             name: (directory / name).read_bytes() if (directory / name).is_file() else None
@@ -213,7 +214,8 @@ def _first_failure(case: Case, skip: frozenset[str]) -> str | None:
     approved = case.approved()
     failures: dict[str, Callable[[], bool]] = {
         "contract_id_missing": lambda: "contractId" not in record,
-        "contract_id_unknown": lambda: record.get("contractId", CONTRACT_ID) != CONTRACT_ID,
+        "contract_id_unknown": lambda: not same_identifier(
+            record.get("contractId", CONTRACT_ID), CONTRACT_ID),
         "approval_not_bound_to_shown": lambda: record["approval"]["shownSha256"] != _sha(
             case.files["shown.json"] or b""),
         "shown_not_storable": lambda: _shown_unstorable(case),
@@ -252,7 +254,7 @@ def _fixture_error(directory: Path, entry: dict[str, Any]) -> str | None:
 
 
 def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
-    manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
     entries = manifest["vectors"]
     if _sha(_json(entries)) != manifest["corpusDigest"]:
         return [], "manifest digest mismatch"
@@ -270,12 +272,12 @@ def _validated_entries(root: Path) -> tuple[list[dict[str, Any]], str | None]:
 
 def _external_answer(command: list[str], path: Path) -> tuple[bool, dict[str, Any] | str]:
     try:
-        result = subprocess.run([*command, str(path), "--json"], capture_output=True,
+        result = boundedrun.run([*command, str(path), "--json"], capture_output=True,
                                 text=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, f"verifier did not run: {exc}"
     try:
-        answer = json.loads(result.stdout)
+        answer = strictjson.loads(result.stdout)
         observed = {key: answer[key] for key in ("decision", "reason")}
     except (ValueError, KeyError, TypeError):
         return True, f"verifier returned no decision (exit {result.returncode})"
@@ -332,7 +334,7 @@ def run(root: str, verifier: list[str] | None, report_path: str, rail_note: str)
     directory = Path(root)
     answered, errors = check(verifier, directory)
     try:
-        manifest = json.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+        manifest = strictjson.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
         total = len(manifest["vectors"])
     except (OSError, ValueError, KeyError, TypeError):
         manifest, total = {}, 0
@@ -371,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     answered, errors = check(args.verifier)
     for error in errors:
         print(error)
-    total = len(json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
     print(f"answered {answered} of {total} cases")
     return 1 if errors or answered != total else 0
 

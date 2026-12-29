@@ -1,0 +1,50 @@
+{
+  "repository": "Witnessability/witnessability-research",
+  "commit": "63104985e1ba7885e0ab49bb9b273c9c87989dfa",
+  "files": [
+    {
+      "path": "standalone/src/witnessability_checker/__init__.py",
+      "sha256": "29173d924f69319bceed4ae09511ffc467b38f92d3e288113ad727fc89d5044a"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/__main__.py",
+      "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/analysis.py",
+      "sha256": "bebc7340f1e13b2a3e8ea92dbe30ff425f63c6599bcc82177d28d3c795cba0d7"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/capability_command.py",
+      "sha256": "3f7c7e8256d7e6080230762b03658e080b6881845931bf4b26cf72cbbfa25075"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/cli.py",
+      "sha256": "f185917f432bf314245b7967596032582ab70e10213d1e2a62ea1f0fe4387294"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/common.py",
+      "sha256": "0754a2ec68284b4b8c2411356f79dec35887140c18888ad19c5d275da0f61a92"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/context.py",
+      "sha256": "5a16c6d1c77cc77ba7e7a446814bd18302ff5baf812f7fd6d62f7972de712a7b"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/legacy.py",
+      "sha256": "b749d73065d0373a7377ff4d1bac1a89f4d7c19aaef5f0da18454c5f8090db78"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/model.py",
+      "sha256": "73d1781acfeb1439ddf998c6de9fc838ccf1f261919f33b5af5b2b0529d3bbc6"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/validation.py",
+      "sha256": "caa71617c6a1ba9ef6859e6aae1808fb98e98e9a67a479595af20282d2bfc611"
+    },
+    {
+      "path": "standalone/src/witnessability_checker/verify.py",
+      "sha256": "c4fa2267b73ba32547de9e5622359f9917502d76fef6b80617a03459e71d50e7"
+    }
+  ]
+}

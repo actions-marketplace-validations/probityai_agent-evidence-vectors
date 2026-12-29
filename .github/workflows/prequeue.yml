@@ -1,0 +1,80 @@
+# The derived-file check merge-train runs on a pull request before it adds it to the merge queue.
+#
+# merge-train judges each pull request on the tree its merge group will test: main, then every pull request
+# already queued, then the pull request. It builds that tree as a commit, pushes it to a throwaway branch
+# merge-train-prequeue/<token>, dispatches this workflow on that branch, reads the verdict artifact and deletes
+# the branch. Every candidate of a stack runs at once, one job each, on a hosted runner.
+#
+# A pull request leaves the derived files as main has them (scripts/derived-untouched.py) and derived-refresh.yml
+# rebuilds them on main after each merge, so this runs the pull request's form of the check: --stale-ok passes a
+# derived file that is only stale and refuses one that no generator run wrote, such as a hand-resolved merge. It
+# never regenerates and never hands back a derived-file patch, which is the change that left every open pull
+# request in conflict on generated lines whenever one merged. The `regenerate` input is kept so an older
+# merge-train dispatch still starts; it does nothing.
+#
+# The command below is the one merge-train's config names (prequeue); the verdict records the argv it ran, and
+# merge-train refuses a verdict whose argv differs from its config.
+name: prequeue
+run-name: prequeue ${{ inputs.token }}
+on:
+  workflow_dispatch:
+    inputs:
+      token:
+        description: merge-train's name for this check; the branch is merge-train-prequeue/<token>
+        required: true
+        type: string
+      regenerate:
+        description: ignored; kept so an older merge-train dispatch still starts
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  prequeue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # --stale-ok regenerates HEAD and walks its history back to origin/main to tell stale from
+          # hand-made, so it needs both.
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      # Only a dispatch runs this; a push carries no inputs, so the step is skipped there and in
+      # scripts/workflow-steps-gate.py, which mirrors a push.
+      - name: check the derived files in their pull-request form
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          TOKEN: ${{ inputs.token }}
+        run: |
+          set -u
+          out="$RUNNER_TEMP/prequeue"
+          mkdir -p "$out"
+          check=(uv run --locked --python 3.13 --extra generators --group crosscheck python scripts/regenerate-derived.py --stale-ok origin/main)
+          printf '%s\0' "${check[@]}" > "$out/check.argv"
+          git rev-parse HEAD > "$out/sha"
+          git rev-parse 'HEAD^{tree}' > "$out/tree"
+          rc=0
+          began=$(date +%s)
+          "${check[@]}" > "$out/check.log" 2>&1 || rc=$?
+          echo "$rc" > "$out/check.rc"
+          echo $(( $(date +%s) - began )) > "$out/check.seconds"
+          printf '%s\n' "$TOKEN" > "$out/token"
+          tail -n 40 "$out/check.log"
+          exit "$rc"
+      - name: hand the verdict to merge-train
+        if: ${{ always() && github.event_name == 'workflow_dispatch' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prequeue-${{ inputs.token }}
+          path: ${{ runner.temp }}/prequeue/
+          retention-days: 3
+          if-no-files-found: error

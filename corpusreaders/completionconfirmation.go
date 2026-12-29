@@ -1,11 +1,12 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"slices"
 	"time"
+
+	"github.com/probityai/agent-evidence-vectors/internal/identifiers"
 )
 
 func init() { register(completionConfirmation{}) }
@@ -33,7 +34,7 @@ func init() { register(completionConfirmation{}) }
 //  11. the confirmed outcome is not absent: outcome_contradicts_claim.
 type completionConfirmation struct{}
 
-const ccContractID = "https://probityai.github.io/agent-evidence-vectors/contract/completion-confirmation/v1"
+var ccContractID = identifiers.Identifier("agent-evidence-vectors/contract/completion-confirmation/v1")
 
 func (completionConfirmation) Suite() string { return "completion-confirmation/v1" }
 
@@ -46,13 +47,13 @@ type ccVector struct {
 
 func (completionConfirmation) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictUnmarshal(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v ccVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictUnmarshal(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -100,7 +101,7 @@ func ccDecide(record map[string]any) scDecision {
 	if !present {
 		return scDecision{"deny", "contract_id_missing"}
 	}
-	if id != ccContractID {
+	if identifiers.CanonicalValue(id) != ccContractID {
 		return scDecision{"deny", "contract_id_unknown"}
 	}
 	p, ok := ccParse(record)

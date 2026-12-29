@@ -22,16 +22,20 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import json
 import os
 import platform
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tarfile
 import tomllib
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -56,13 +60,66 @@ def sha256_file(path: Path) -> str:
     return sha256(path.read_bytes())
 
 
+#: Waits before each further attempt of a command or fetch whose transport failed.
+TRANSPORT_WAITS_S = (5.0, 15.0, 45.0, 90.0)
+#: The wait between attempts; its own name, so a test replaces it without replacing time.sleep.
+pause = time.sleep
+#: What uv, git, cargo, go and Python print when a server was not reached or answered "not now".
+#: Main CI run 48148921681 lost two rows to a name that did not resolve on a macOS runner.
+TRANSPORT_FAILURE = re.compile("|".join((
+    r"failed to lookup address information",
+    r"error sending request for url",
+    r"HTTP status (?:client error \(429|server error \(50[0234])",
+    r"Could(?:n't| not) resolve host",
+    r"Failed to connect to \S+ port",
+    r"RPC failed; curl",
+    r"The requested URL returned error: (?:429|50[0234])",
+    r"spurious network error",
+    r"dial tcp[^\n]*(?:no such host|i/o timeout|connection refused|connection reset)",
+    r"read tcp[^\n]*connection reset by peer",
+    r"TLS handshake timeout",
+    r"nodename nor servname provided",
+    r"Temporary failure in name resolution",
+    r"Name or service not known",
+)))
+
+
+def retry_transport(attempt: Callable[[], int], log: Path, captured: Path | None = None) -> int:
+    """The exit code of ``attempt``, which runs again while it fails in transport.
+
+    Only a nonzero exit whose own output matches TRANSPORT_FAILURE is run again: the
+    part of ``log`` this attempt appended, and ``captured`` when its output went there.
+    Every other failure, and the last attempt, is returned as it came.
+    """
+    for wait in TRANSPORT_WAITS_S:
+        start = log.stat().st_size if log.exists() else 0
+        code = attempt()
+        if code == 0:
+            return code
+        output = log.read_bytes()[start:] + (captured.read_bytes() if captured else b"")
+        found = TRANSPORT_FAILURE.search(output.decode("utf-8", errors="replace"))
+        if found is None:
+            return code
+        with log.open("a", encoding="utf-8") as handle:
+            handle.write(f"[transport failure: {found.group(0)}; again in {wait:g} s]\n")
+        pause(wait)
+    return attempt()
+
+
 def run(cmd: list[str], cwd: Path, log: Path, env: dict[str, str] | None = None,
         stdout: Path | None = None, merge: bool = False) -> int:
     """Run a command, appending its output to the row log; return its exit code.
 
     With ``stdout`` the standard output goes to that file, and with ``merge``
-    the standard error goes there too; otherwise both go to the log.
+    the standard error goes there too; otherwise both go to the log. A command
+    that fails in transport runs again (retry_transport).
     """
+    return retry_transport(lambda: run_once(cmd, cwd, log, env, stdout, merge), log,
+                           stdout if merge else None)
+
+
+def run_once(cmd: list[str], cwd: Path, log: Path, env: dict[str, str] | None,
+             stdout: Path | None, merge: bool) -> int:
     merged = {**os.environ, **(env or {})}
     with log.open("a", encoding="utf-8") as handle:
         handle.write(f"\n$ (cd {cwd}) {' '.join(cmd)}\n")
@@ -150,10 +207,58 @@ def venv(work: Path, name: str, python: str, packages: list[str], log: Path) -> 
     return py
 
 
-def fetch_url(url: str) -> bytes:
+#: HTTP statuses that say "not now" rather than "no": the archive and GitHub answer a burst
+#: of fetches from a shared CI runner address with 429, and a proxy in front of them with 503.
+RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
+#: Attempts per URL, and the cap on one wait. Five attempts at 2, 4, 8 and 16 seconds wait
+#: 30 seconds in all when the server names no Retry-After; a named wait is honoured up to the cap.
+FETCH_ATTEMPTS = 5
+FETCH_WAIT_CAP_S = 60.0
+
+
+def retry_after_seconds(value: str | None, attempt: int) -> float:
+    """The wait before the next attempt: the server's Retry-After in seconds when it gives
+    one, else 2, 4, 8, ... seconds; never more than FETCH_WAIT_CAP_S. An HTTP-date, a negative
+    or a malformed value falls back to the backoff rather than to no wait."""
+    backoff = float(2 ** (attempt + 1))
+    if value is not None:
+        try:
+            named = float(value.strip())
+        except ValueError:
+            named = -1.0
+        if named >= 0:
+            backoff = named
+    return min(backoff, FETCH_WAIT_CAP_S)
+
+
+def is_transport_error(exc: BaseException) -> bool:
+    """True when no answer arrived whole: the name did not resolve, or the connection
+    timed out, was refused or was cut. A certificate failure is not one."""
+    reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+    return isinstance(reason, (socket.gaierror, TimeoutError, ConnectionError,
+                               http.client.IncompleteRead))
+
+
+def fetch_url(url: str, sleep: Callable[[float], None] = time.sleep) -> bytes:
+    """The bytes at ``url``. A 429 or 503 is retried with backoff (main CI run 44677737035
+    failed a row on one 429), and so is a transport error (TRANSPORT_WAITS_S); any other
+    error, and the last retryable one, is raised."""
     request = urllib.request.Request(url, headers={"User-Agent": "w3c-v01-appendix-rerun"})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        return response.read()
+    for attempt in range(FETCH_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                data: bytes = response.read()
+                return data
+        except urllib.error.HTTPError as exc:
+            if exc.code not in RETRYABLE_STATUS or attempt == FETCH_ATTEMPTS - 1:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            sleep(retry_after_seconds(retry_after, attempt))
+        except (OSError, http.client.HTTPException) as exc:
+            if not is_transport_error(exc) or attempt == FETCH_ATTEMPTS - 1:
+                raise
+            sleep(TRANSPORT_WAITS_S[attempt])
+    raise AssertionError("unreachable: the last attempt returns or raises")
 
 
 def unittest_summary(text: str) -> dict[str, Any]:
@@ -299,6 +404,11 @@ def row_r2(w: Path, log: Path, row: dict[str, Any]) -> tuple[bool, dict[str, Any
     return detail["ok"], detail
 
 
+def r3_records(out: Path) -> Path:
+    """The directory holding R3's record set: the emitter writes ``out/records/`` or the records themselves."""
+    return out / "records" if (out / "records").is_dir() else out
+
+
 def row_r3(w: Path, log: Path, row: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     p = row["pins"]
     src = fetch_commit(p["repository"], p["commit"], w / "src", log)
@@ -312,7 +422,7 @@ def row_r3(w: Path, log: Path, row: dict[str, Any]) -> tuple[bool, dict[str, Any
     must(run([str(py), str(emitter), "--artifact",
               "papers/dependable-multiroot-agent-evidence/artifact", "--out", str(out),
               "--runner", "Anton Sokolov (Tyche Institute)"], src, log), "emit_w3c_v01.py")
-    records = out / "records" if (out / "records").is_dir() else out
+    records = r3_records(out)
     detail = compare_trees(posted, tree_digests(records), row["may_differ"],
                            row.get("outside_record_set"))
     detail["SHA256SUMS"] = expect_files(records, row["expect"])
@@ -323,8 +433,7 @@ def row_r3_v01(w: Path, log: Path, row: dict[str, Any]) -> tuple[bool, dict[str,
     """Run the posted converter over the records the R3 rerun wrote, and compare."""
     p = row["pins"]
     out3 = w.parent / "R3" / "out"
-    # The same rule row_r3 applies: the emitter writes records/ or the records themselves.
-    records = out3 / "records" if (out3 / "records").is_dir() else out3
+    records = r3_records(out3)
     if not (records / "SHA256SUMS").is_file():
         raise Refused("R3-v01 reads the R3 rerun's records: run R3 first")
     data = attachment(p["converter"], w.parent / "_attachments")
@@ -609,6 +718,31 @@ def row_r8_compare(w: Path, log: Path, row: dict[str, Any]) -> tuple[bool, dict[
     return ok, detail
 
 
+def row_r8_compare_169(w: Path, log: Path, row: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
+    """The same comparison as R8-compare, with no family left out: all 169 judged members."""
+    p, expect = row["pins"], row["expect"]
+    script = w / "r8_compare.py"
+    script.write_bytes(attachment(p["script"], w.parent / "_attachments"))
+    with tarfile.open(fileobj=io.BytesIO(attachment(p["reader"], w.parent / "_attachments"))) as archive:
+        archive.extractall(w / "reader", filter="data")
+    verdicts = w / "reader" / p["verdicts"]
+    corpus = aev_tree(p["corpus_tag"], w / "aev", log, ["/vectors-w3c-report/MANIFEST.json"])
+    manifest_path = corpus / "vectors-w3c-report" / "MANIFEST.json"
+    py = venv(w, "r8c169", p["python"], [], log)
+    printed = w / "compare-all.txt"
+    must(run([str(py), "-I", str(script), str(manifest_path), str(verdicts)], w, log,
+             stdout=printed), "r8_compare.py")
+    observed = r8_figures(printed.read_text(encoding="utf-8"))
+    want = {k: expect[k] for k in ("judged", "numbered", "agree")}
+    unnumbered = {k: observed["unnumbered"][k] for k in expect["unnumbered"]}
+    detail = {"verdicts.tsv": {"posted": expect["verdicts.tsv"], "observed": sha256_file(verdicts)},
+              "excluded": [], "observed": observed,
+              "posted": {**want, "unnumbered": expect["unnumbered"]}}
+    ok = (detail["verdicts.tsv"]["posted"] == detail["verdicts.tsv"]["observed"]
+          and {k: observed[k] for k in want} == want and unnumbered == expect["unnumbered"])
+    return ok, detail
+
+
 def row_script(script: str) -> Callable[[Path, Path, dict[str, Any]], tuple[bool, dict[str, Any]]]:
     def handler(w: Path, log: Path, row: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
         result = w / "script-result.json"
@@ -766,7 +900,9 @@ def row_r15(w: Path, log: Path, row: dict[str, Any]) -> tuple[bool, dict[str, An
 HANDLERS: dict[str, Callable[[Path, Path, dict[str, Any]], tuple[bool, dict[str, Any]]]] = {
     "R1": row_r1, "R2": row_r2, "R3": row_r3, "R3-v01": row_r3_v01, "R4": row_r4, "R4-driver": row_r4_driver,
     "R5": row_r5, "R6": row_r6, "R6-v01": row_r6_v01, "R7": row_r7, "R8": row_r8, "R8-compare": row_r8_compare,
-    "R9": row_script("r9_corpus_history.py"), "R10": row_script("r10_minus_zero.py"),
+    "R8-compare-169": row_r8_compare_169,
+    "R9": row_script("r9_corpus_history.py"), "Item-7.3-10": row_script("item_7_3_10.py"),
+    "R4-nonascii": row_script("r4_nonascii.py"), "R10": row_script("r10_minus_zero.py"),
     "R11": row_r11, "R12": row_r12, "R13": row_r13, "R14": row_r14, "R15": row_r15,
 }
 
@@ -784,6 +920,9 @@ def rerun(row_id: str, work: Path, results: Path) -> str:
         status = (RECORDED if row["kind"] == "no-command" else REPRODUCED) if ok else DIFFERS
     except Refused as exc:
         status, detail = ERROR, {"refused": str(exc)}
+    except (OSError, http.client.HTTPException) as exc:
+        # A download that never succeeded fails its own row; the later rows still run.
+        status, detail = ERROR, {"failed": f"{type(exc).__name__}: {exc}"}
     result = {"row": row_id, "status": status, "platform": platform_record(), "result": row["result"],
               "messages": row["messages"], "command": row["command"], "pins": row["pins"],
               "detail": detail}
@@ -791,6 +930,11 @@ def rerun(row_id: str, work: Path, results: Path) -> str:
     (results / f"{row_id}.json").write_text(json.dumps(result, indent=1, ensure_ascii=True) + "\n",
                                             encoding="utf-8")
     print(f"{row_id}: {status}")
+    if status not in (REPRODUCED, RECORDED):
+        # The row log lives in the work directory, which no job uploads, so a red
+        # row shows the cause only if the end of the log is printed here.
+        tail = log.read_text(encoding="utf-8", errors="replace").splitlines()[-80:]
+        print(f"--- end of {log}:\n" + "\n".join(tail), file=sys.stderr)
     return status
 
 

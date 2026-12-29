@@ -24,6 +24,12 @@ Three checks, each able to fail on its own.
    4.7.1 must move at least one retained member (R1 to R9) off its declared
    dating result, and must never move its record verdict.
 
+7. The binding sweep: a delegation-root element that is a key set records the
+   key the chain verifier held and names no party, so every member carrying one
+   declares the binding not established, and the scoring refuses an answer that
+   reports it established (R13, R25). Its algorithm is the curve the key's JWK
+   names, and a set naming no single curve is unreadable (R26 to R28).
+
 6. The aggregation check: FR14 lists the two values of one input a decision
    depended on. The reference aggregation must reproduce FR14's entry, and the
    revision 00 aggregation must instead write FR15's, which the reader refuses.
@@ -35,7 +41,17 @@ Three checks, each able to fail on its own.
    rule; this one turns off one sentence of a rule, which the rule sweep cannot
    see.
 
-An indeterminate member (N2) is scored on its readings: any verdict it lists
+8. The dating reading sweep: the same for the anchor rules of Section 4.7.2.
+   Each weakened reading must move the dating result of exactly the members that
+   test it (R29, R30).
+
+Every member is judged under the text it is labelled with: a member carrying
+draftRevision under the published text, one carrying proposed under the text
+proposed for revision 05 (``auditrecord.text_of``). The reader implements both,
+so every sweep scores every member, and a weakening of one text's rule is caught
+by that text's members.
+
+An indeterminate member (N2, PS1b) is scored on its readings: any verdict it lists
 conforms, and it carries no expected.verdict. scripts/indeterminate-readers-test.py
 deletes each listed reading in turn and requires the judge to refuse the result.
 """
@@ -61,13 +77,13 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "packaging"))
 
 import run_vectors  # noqa: E402,F401  (the reader resolves the rail's Ed25519 through it)
-from agent_evidence_vectors import auditrecord  # noqa: E402
+from agent_evidence_vectors import auditrecord, strictjson  # noqa: E402
 from canonical import canonical_bytes  # noqa: E402
 
 
 def _manifest() -> dict[str, object]:
     with open(os.path.join(HERE, "MANIFEST.json"), encoding="utf-8") as fh:
-        loaded: dict[str, object] = json.load(fh)
+        loaded: dict[str, object] = strictjson.load(fh)
     return loaded
 
 
@@ -101,7 +117,7 @@ def _envelope_bytes(entry: dict[str, object]) -> bytes:
     envelope beside its retention entry."""
     raw = _raw(entry)
     if _retained(entry):
-        return json.dumps(json.loads(raw)["envelope"]).encode()
+        return json.dumps(strictjson.loads(raw)["envelope"]).encode()
     return raw
 
 
@@ -112,7 +128,7 @@ def _verify(
 ) -> auditrecord.Report:
     if _retained(entry):
         with open(os.path.join(HERE, "MANIFEST.json"), encoding="utf-8") as fh:
-            heads = auditrecord.tree_heads(json.load(fh))
+            heads = auditrecord.tree_heads(strictjson.load(fh))
         return auditrecord.verify_retained(_raw(entry), policy, heads, disabled=disabled)[0]
     return auditrecord.verify(_envelope_bytes(entry), policy, disabled=disabled)
 
@@ -130,9 +146,9 @@ def _second_signature_path(manifest: dict[str, object]) -> list[str]:
             continue
         holds = True
         for raw_envelope in _envelopes(entry):
-            envelope = json.loads(raw_envelope)
+            envelope = strictjson.loads(raw_envelope)
             payload = base64.b64decode(envelope["payload"])
-            canonical = canonical_bytes(json.loads(payload))
+            canonical = canonical_bytes(strictjson.loads(payload))
             message = auditrecord.pae(auditrecord.PAYLOAD_TYPE, canonical)
             sig = base64.b64decode(envelope["signatures"][0]["sig"])
             try:
@@ -199,9 +215,19 @@ Rule = Callable[[Any], None]
 class _Freshness:
     """The freshness sentences of Section 5.4 as a reader might take them."""
 
-    reference: str = "reportedAt"
-    inclusive: bool = True
+    #: "reference" is the text's reference time (decision.evaluatedAt when carried,
+    #: under the proposed text only, and decision.reportedAt otherwise);
+    #: "reportedAt" ignores evaluatedAt; "issuedAt" is the seal time.
+    reference: str = "reference"
+    #: Whether an age equal to maxAge is stale; None takes the text's own boundary
+    #: (auditrecord.STALE_AT_MAX_AGE).
+    stale_at_bound: bool | None = None
     skew: datetime.timedelta | None = auditrecord.SKEW_TOLERANCE
+    #: The skew of a lastResult measured to the reference time, or to reportedAt.
+    skew_to_reported: bool = False
+    #: How far evaluatedAt may follow reportedAt, which is not at all; None accepts it
+    #: however late, and a negative value refuses one equal to reportedAt.
+    evaluated_skew: datetime.timedelta | None = datetime.timedelta(0)
     never_held_unavailable: bool = True
     refuse_negative: bool = True
     refuse_extra: bool = True
@@ -219,25 +245,48 @@ class _Freshness:
             raise auditrecord.Malformed("evaluation-input-repeated")
         seen.add(entry["input"])
 
-    def unavailable(self, entry: dict[str, Any], reported_at: datetime.datetime) -> bool:
+    def unavailable(
+        self,
+        entry: dict[str, Any],
+        moment: datetime.datetime,
+        skew_from: datetime.datetime,
+        text: str,
+    ) -> bool:
         if entry["lastResult"] == auditrecord.NEVER_HELD:
             return self.never_held_unavailable
         produced = auditrecord._instant(entry["lastResult"])
-        if self.skew is not None and produced - reported_at > self.skew:
+        if self.skew is not None and produced - skew_from > self.skew:
             raise auditrecord.Malformed("evaluation-result-after-decision")
-        age = (reported_at - produced).total_seconds()
-        return age > entry["maxAge"] or (not self.inclusive and age == entry["maxAge"])
+        age = (moment - produced).total_seconds()
+        at_bound = self.stale_at_bound
+        if at_bound is None:
+            at_bound = auditrecord.STALE_AT_MAX_AGE[text]
+        return age > entry["maxAge"] or (at_bound and age == entry["maxAge"])
 
-    def derive(self, pred: dict[str, Any], predicate_type: str) -> list[str]:
-        moment = (
-            pred["issuedAt"] if self.reference == "issuedAt" else pred["decision"]["reportedAt"]
+    def reference_time(self, pred: dict[str, Any], text: str) -> datetime.datetime:
+        decision = pred["decision"]
+        reported_at = auditrecord._instant(decision["reportedAt"])
+        if self.reference == "issuedAt":
+            return auditrecord._instant(pred["issuedAt"])
+        if text != auditrecord.TEXT_PROPOSED_05 or "evaluatedAt" not in decision:
+            return reported_at
+        evaluated_at = auditrecord._instant(decision["evaluatedAt"])
+        if self.evaluated_skew is not None and evaluated_at - reported_at > self.evaluated_skew:
+            raise auditrecord.Malformed("evaluation-result-after-decision")
+        return reported_at if self.reference == "reportedAt" else evaluated_at
+
+    def derive(self, pred: dict[str, Any], predicate_type: str, text: str) -> list[str]:
+        moment = self.reference_time(pred, text)
+        skew_from = (
+            auditrecord._instant(pred["decision"]["reportedAt"])
+            if self.skew_to_reported
+            else moment
         )
-        reported_at = auditrecord._instant(moment)
         seen: set[str] = set()
         out: list[str] = []
         for entry in pred["evaluation"]["inputs"]:
             self.shape(entry, seen, predicate_type)
-            if self.unavailable(entry, reported_at):
+            if self.unavailable(entry, moment, skew_from, text):
                 out.append(entry["input"])
         return out
 
@@ -251,7 +300,7 @@ def _evaluation_reading(
     evaluated_by_entries: bool = True,
     match_entries: bool = True,
     closed: bool = True,
-    derive: Callable[[dict[str, Any], str], list[str]] | None = None,
+    derive: Callable[[dict[str, Any], str, str], list[str]] | None = None,
 ) -> Rule:
     """Section 5.4 as a reader might take it, one sentence at a time."""
 
@@ -260,7 +309,9 @@ def _evaluation_reading(
         if closed and set(evaluation) - auditrecord.EVALUATION_MEMBERS:
             raise auditrecord.Malformed("evaluation-malformed")
         predicate_type = state.policy.predicate_type
-        derived = (derive or auditrecord.derive_unavailable)(state.predicate, predicate_type)
+        derived = (derive or auditrecord.derive_unavailable)(
+            state.predicate, predicate_type, state.policy.text
+        )
         if evaluation["status"] == "evaluated":
             carried = (
                 bool(evaluation.get("unavailableInput"))
@@ -468,17 +519,14 @@ def _set_checks(drop: str | None = None, by_request_digest: bool = False) -> Ite
     """The set checks with one dropped (or all of them), or the stale-revision
     check keyed on the request digest."""
     original = list(auditrecord.SET_RULES)
-    kept = []
+    stale_by_digest = auditrecord.text_free(_stale_by_digest)
+    kept: list[tuple[str, str, auditrecord.SetCheck]] = []
     for name, code, check in original:
         if name == drop or (drop is None and not by_request_digest):
             continue
-        kept.append(
-            (
-                name,
-                code,
-                _stale_by_digest if by_request_digest and name == "stale-revision" else check,
-            )
-        )
+        if by_request_digest and name == "stale-revision":
+            check = stale_by_digest
+        kept.append((name, code, check))
     auditrecord.SET_RULES[:] = kept
     claim = auditrecord.CLAIM_READING["check"]
     if drop is None and not by_request_digest:
@@ -492,7 +540,8 @@ def _set_checks(drop: str | None = None, by_request_digest: bool = False) -> Ite
 
 @contextlib.contextmanager
 def _reading(table: dict[str, Any], name: str, value: Any) -> Iterator[None]:
-    """One knob of a set reading (CLAIM_READING, ASSET_MATCH, SETTLED_READING) set to value."""
+    """One knob of a reading (CLAIM_READING, ASSET_MATCH, SETTLED_READING, or a text's
+    entry of STALE_AT_MAX_AGE or DEADLINE_INCLUSIVE) set to value."""
     original = table[name]
     table[name] = value
     try:
@@ -536,6 +585,91 @@ def _swapped_rule(name: str, replacement: Rule) -> Iterator[None]:
         yield
     finally:
         auditrecord.RULES[index] = original
+
+
+@contextlib.contextmanager
+def _repeated_name_kept(which: str) -> Iterator[None]:
+    """A parser that keeps one occurrence of a repeated member name, the first or
+    the last, where Section 4.1.2 refuses the Statement."""
+
+    def keep(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        return dict(pairs if which == "last" else reversed(pairs))
+
+    original = auditrecord._no_duplicates
+    auditrecord._no_duplicates = keep
+    try:
+        yield
+    finally:
+        auditrecord._no_duplicates = original
+
+
+def _commitment_at_opening(state: Any) -> None:
+    """The commitment rule of a reader that takes a commitment made at the instant
+    the interval opens as made before it. Nothing else reads committedAt, so the
+    later checks run on the same record dated one microsecond earlier."""
+    commitment = auditrecord._commitment(state.predicate)
+    opened = auditrecord._instant(state.predicate["effect"]["interval"]["openedAt"])
+    if (
+        commitment is None
+        or not auditrecord._commitment_complete(state.predicate)
+        or auditrecord._instant(commitment["committedAt"]) != opened
+    ):
+        auditrecord._rule_commitment(state)
+        return
+    before = (opened - datetime.timedelta(microseconds=1)).isoformat()
+    predicate = {
+        **state.predicate,
+        "observation": {
+            **state.predicate["observation"],
+            "priorCommitment": {**commitment, "committedAt": before},
+        },
+    }
+    auditrecord._rule_commitment(dataclasses.replace(state, predicate=predicate))
+
+
+@contextlib.contextmanager
+def _block_root_unchecked(*, any_height: bool) -> Iterator[None]:
+    """An opentimestamps proof validated without holding its commitment to the
+    Merkle root at the height it names: against no root, or, with ``any_height``,
+    against the root of whichever held block carries it."""
+
+    def moment(
+        proof: bytes, envelope_digest: bytes, trust: auditrecord.AnchorTrust
+    ) -> tuple[str, int] | None:
+        found = []
+        for message, kind, payload in auditrecord.ots_attestations(proof, envelope_digest):
+            if kind != auditrecord.OTS_BITCOIN:
+                continue
+            named = auditrecord._Reader(payload).varuint()
+            for block in trust:
+                if not isinstance(block, auditrecord.BlockHeader):
+                    continue
+                if (block.merkle_root == message) if any_height else (block.height == named):
+                    found.append((block.height, block.timestamp))
+        return min(found)[::-1] if found else None
+
+    original = auditrecord._ots_moment
+    auditrecord._ots_moment = moment
+    try:
+        yield
+    finally:
+        auditrecord._ots_moment = original
+
+
+@contextlib.contextmanager
+def _anchors_by_time() -> Iterator[None]:
+    """Two opentimestamps anchors ordered by header time, as any other pair is."""
+
+    def earlier(a: auditrecord._Moment, b: auditrecord._Moment) -> int:
+        ta, tb = auditrecord._instant(a.time), auditrecord._instant(b.time)
+        return (ta > tb) - (ta < tb)
+
+    original = auditrecord._earlier
+    auditrecord._earlier = earlier
+    try:
+        yield
+    finally:
+        auditrecord._earlier = original
 
 
 @contextlib.contextmanager
@@ -596,7 +730,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "the v2 URI read with the v1 input set",
         _v2_without_extension,
-        "PS1,PS3,PS4,PS5",
+        "PS1,PS1c,PS3,PS4,PS5,PS6",
     ),
     (
         "agent.authentication without api-key",
@@ -652,22 +786,52 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
         "EV8,EV9,EV10",
     ),
     (
-        "an age measured to issuedAt rather than decision.reportedAt",
+        "an age measured to issuedAt rather than the reference time",
         lambda: _freshness(reference="issuedAt"),
-        "FR2,FR9",
+        "FR2,FR9,FR21,FR22,FR23,FR25,FR26,FR30",
     ),
     (
-        "an age equal to maxAge read as stale",
-        lambda: _freshness(inclusive=False),
+        "the proposed text read with the published boundary: an age equal to maxAge fresh",
+        lambda: _reading(auditrecord.STALE_AT_MAX_AGE, auditrecord.TEXT_PROPOSED_05, False),
+        "FR24,FR28,PS1c",
+    ),
+    (
+        "the published text read with the proposed boundary: an age equal to maxAge stale",
+        lambda: _reading(auditrecord.STALE_AT_MAX_AGE, auditrecord.TEXT_PUBLISHED, True),
         "FR2",
     ),
     (
-        "a lastResult after decision.reportedAt accepted however late",
-        lambda: _freshness(skew=None),
-        "FR9",
+        "decision.evaluatedAt ignored, every age measured to decision.reportedAt",
+        lambda: _freshness(reference="reportedAt"),
+        "FR21,FR22,FR23",
     ),
     (
-        "a lastResult after decision.reportedAt refused with no skew tolerance",
+        "a decision.evaluatedAt after decision.reportedAt accepted however late",
+        lambda: _freshness(evaluated_skew=None),
+        "FR25,FR26,FR30",
+    ),
+    (
+        "the skew tolerance applied between decision.evaluatedAt and decision.reportedAt",
+        lambda: _freshness(evaluated_skew=auditrecord.SKEW_TOLERANCE),
+        "FR26,FR30",
+    ),
+    (
+        "a decision.evaluatedAt equal to decision.reportedAt refused",
+        lambda: _freshness(evaluated_skew=datetime.timedelta(microseconds=-1)),
+        "FR29",
+    ),
+    (
+        "a lastResult's skew measured to decision.reportedAt rather than the reference time",
+        lambda: _freshness(skew_to_reported=True),
+        "FR27",
+    ),
+    (
+        "a lastResult after the reference time accepted however late",
+        lambda: _freshness(skew=None),
+        "FR9,FR27",
+    ),
+    (
+        "a lastResult after the reference time refused with no skew tolerance",
         lambda: _freshness(skew=datetime.timedelta(0)),
         "FR18",
     ),
@@ -694,12 +858,12 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "unavailableInput not matched against the entries",
         lambda: _swapped_rule("evaluation", _evaluation_reading(match_entries=False)),
-        "FR7",
+        "FR7,FR22",
     ),
     (
         "evaluated not checked against the entries",
         lambda: _swapped_rule("evaluation", _evaluation_reading(evaluated_by_entries=False)),
-        "FR8,FR17c,FR15",
+        "FR8,FR17c,FR15,FR24,FR28",
     ),
     (
         "an evaluation member the draft does not define accepted",
@@ -769,6 +933,16 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
         "CS10",
     ),
     (
+        "one operation key reused for the same request at another amount accepted",
+        lambda: _without_check("retry-amount"),
+        "CS56",
+    ),
+    (
+        "a commitment made at the instant the interval opens accepted",
+        lambda: _swapped_rule("commitment", _commitment_at_opening),
+        "C4",
+    ),
+    (
         "a supersedes that is not a digest accepted",
         lambda: _without_check("supersedes-digest"),
         "CS24",
@@ -781,7 +955,7 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "no check across the records of a set",
         lambda: _set_checks(),
-        "CS7,CS8,CS17,CS20,CS21,CS30,CS31,CS32,CS38,CS39,CS49,CS53",
+        "CS7,CS8,CS17,CS20,CS21,CS30,CS31,CS32,CS38,CS39,CS49,CS53,CS55",
     ),
     (
         "a record that read an older state and omits a held permit accepted",
@@ -871,12 +1045,17 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "an empty transaction at a settlement of 0 refused",
         lambda: _without_check("zero-settled-transaction"),
-        "CS50,CS53,CS54",
+        "CS50,CS53,CS54,CS55",
     ),
     (
         "an empty transaction at a non-zero settled amount accepted",
         lambda: _without_check("empty-transaction-nonzero"),
         "CS51",
+    ),
+    (
+        "a transaction named at a settlement of 0 accepted",
+        lambda: _without_check("transaction-at-zero"),
+        "CS57",
     ),
     (
         "a zero settlement whose held entry has no deadline accepted",
@@ -886,12 +1065,27 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
     (
         "a zero settlement's hold released by a record before its deadline accepted",
         lambda: _set_checks("unexpired-hold"),
-        "CS53",
+        "CS53,CS55",
     ),
     (
-        "a zero settlement's hold ended only by a record after its deadline, not at it",
-        lambda: _reading(auditrecord.DEADLINE_READING, "inclusive", False),
+        "a principal's token refused when issued within the skew tolerance after the decision",
+        lambda: _reading(auditrecord.PRINCIPAL_SKEW_READING, "issued", False),
+        "PR13",
+    ),
+    (
+        "a principal's token refused when expired within the skew tolerance before the decision",
+        lambda: _reading(auditrecord.PRINCIPAL_SKEW_READING, "expires", False),
+        "PR12",
+    ),
+    (
+        "the published text's zero-settlement hold ended only by a record after its deadline",
+        lambda: _reading(auditrecord.DEADLINE_INCLUSIVE, auditrecord.TEXT_PUBLISHED, False),
         "CS54",
+    ),
+    (
+        "the proposed text's zero-settlement hold ended by a record dated at its deadline",
+        lambda: _reading(auditrecord.DEADLINE_INCLUSIVE, auditrecord.TEXT_PROPOSED_05, True),
+        "CS55",
     ),
     (
         "consumed taking the held amount of an upto permit, not the settled amount",
@@ -918,14 +1112,93 @@ SECTION_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager
         lambda: _swapped_rule("oversight", _oversight_reading(digest_required=True)),
         "A16",
     ),
+    (
+        "a repeated member name read as its last occurrence",
+        lambda: _repeated_name_kept("last"),
+        "T3",
+    ),
+    (
+        "a repeated member name read as its first occurrence",
+        lambda: _repeated_name_kept("first"),
+        "T3b",
+    ),
 ]
+
+
+def _tree_head_check(manifest: dict[str, Any]) -> list[str]:
+    """Each test log publishes one head. The trees share no entry, so none extends
+    another, and one log cannot hold two of them (RFC 9162 Section 2.1). A verifier
+    that holds one head for each log and size would keep one of two roots at one size,
+    and the members in the other tree would date nothing."""
+    sizes: dict[str, list[int]] = {}
+    for head in manifest["anchorTrust"]["treeHeads"]:
+        sizes.setdefault(head["logId"], []).append(head["treeSize"])
+    if not sizes:
+        return ["the manifest pins no tree head, so no transparency-log anchor is tested"]
+    return [
+        f"anchorTrust.treeHeads pins {len(held)} heads for log {log}, at tree sizes {sorted(held)}"
+        for log, held in sorted(sizes.items())
+        if len(held) > 1
+    ]
+
+
+#: Each weakened reading of the anchor rules of Section 4.7.2, and the members
+#: whose dating result must move and no others. The section sweep scores record
+#: verdicts, which no dating reading changes, so these have a sweep of their own.
+DATING_READINGS: list[tuple[str, Callable[[], contextlib.AbstractContextManager[None]], str]] = [
+    (
+        "an opentimestamps proof dated at the height it names whatever root it commits to",
+        lambda: _block_root_unchecked(any_height=False),
+        "R29",
+    ),
+    (
+        "an opentimestamps proof dated at any held block whose root it commits to",
+        lambda: _block_root_unchecked(any_height=True),
+        "R29",
+    ),
+    (
+        "two opentimestamps anchors ordered by header time rather than block height",
+        _anchors_by_time,
+        "R30",
+    ),
+]
+
+
+def _misdated(manifest: dict[str, object]) -> str:
+    """The retained members whose dating result is not the declared one."""
+    heads = auditrecord.tree_heads(manifest)
+    entries = manifest["vectors"]
+    assert isinstance(entries, list)
+    moved = []
+    for entry in entries:
+        if not _retained(entry):
+            continue
+        policy = auditrecord.policy_for(manifest, entry)
+        dated = auditrecord.verify_retained(_raw(entry), policy, heads)[1]
+        if auditrecord.dating_dict(dated) != entry["expected"]["dating"]:
+            moved.append(str(entry["draftId"]))
+    return ",".join(moved)
+
+
+def _dating_reading_sweep(manifest: dict[str, object]) -> list[str]:
+    if _misdated(manifest):
+        return ["the dating reading sweep needs a clean corpus to start from"]
+    findings = []
+    for label, weaken, want in DATING_READINGS:
+        with weaken():
+            got = _misdated(manifest)
+        if got != want:
+            findings.append(f"{label}: caught by [{got}], want [{want}]")
+    return findings
 
 
 def _dating_sweep(manifest: dict[str, object]) -> list[str]:
     """Disabling one dating rule must move some retained member's dating result
     and no retained member's record verdict."""
     heads = auditrecord.tree_heads(manifest)
-    entries = [e for e in manifest["vectors"] if _retained(e)]  # type: ignore[union-attr]
+    members = manifest["vectors"]
+    assert isinstance(members, list)
+    entries = [e for e in members if _retained(e)]
     if not entries:
         return ["the corpus carries no retained member, so the dating check is untested"]
     findings: list[str] = []
@@ -944,7 +1217,50 @@ def _dating_sweep(manifest: dict[str, object]) -> list[str]:
     return findings
 
 
+def _binding_sweep(manifest: dict[str, object]) -> list[str]:
+    """No key set binds its key to a party: every retained member whose root
+    element is a key set declares the binding not established, and an answer
+    reporting it established is a normative disagreement, never a note."""
+    findings: list[str] = []
+    swept = 0
+    entries = manifest["vectors"]
+    assert isinstance(entries, list)
+    for entry in entries:
+        if not _retained(entry):
+            continue
+        member = strictjson.loads(_raw(entry))
+        retention = member.get("retention") if isinstance(member, dict) else None
+        if not isinstance(retention, dict):
+            continue
+        roots = [
+            v
+            for v in retention.get("validationData") or []
+            if v.get("for") == "delegation-root"
+            and v.get("mediaType") == "application/jwk-set+json"
+        ]
+        declared = entry["expected"]["dating"]
+        root = declared["delegationRoot"]
+        if not roots or root.get("result") != "established":
+            continue
+        swept += 1
+        if root.get("binding") != "not-established":
+            findings.append(
+                f"{entry['draftId']}: a key set root declares binding {root.get('binding')!r}"
+            )
+        forged = {**declared, "delegationRoot": {**root, "binding": "established"}}
+        if not auditrecord._dating_mismatch(declared, forged)[0]:
+            findings.append(
+                f"{entry['draftId']}: an answer reporting the binding established passes"
+            )
+    if swept == 0:
+        findings.append(
+            "no retained member carries a key set root, so the binding rule is untested"
+        )
+    return findings
+
+
 def _failing(manifest: dict[str, object]) -> str:
+    """The members a reader fails, each judged under the text it is labelled with."""
     entries = manifest["vectors"]
     assert isinstance(entries, list)
     failing = []
@@ -964,7 +1280,9 @@ def _fails(entry: dict[str, object], policy: auditrecord.Policy) -> bool:
         reports, joint = auditrecord.verify_set(_raw(entry), policy)
         declared = expected["set"]
         limits = [
-            auditrecord.within_limit(json.loads(auditrecord._envelope_payload(env)[1])["predicate"])
+            auditrecord.within_limit(
+                strictjson.loads(auditrecord._envelope_payload(env)[1])["predicate"]
+            )
             for env in _envelopes(entry)
         ]
         return (
@@ -977,7 +1295,8 @@ def _fails(entry: dict[str, object], policy: auditrecord.Policy) -> bool:
     if verdict not in auditrecord.conforming_verdicts(entry):
         return True
     if "withinLimit" in expected:
-        pred = json.loads(auditrecord._envelope_payload(_envelope_bytes(entry))[1])["predicate"]
+        payload = auditrecord._envelope_payload(_envelope_bytes(entry))[1]
+        pred = strictjson.loads(payload)["predicate"]
         return bool(auditrecord.within_limit(pred) != expected["withinLimit"])
     return False
 
@@ -1012,14 +1331,17 @@ def _set_bundle_profile() -> list[str]:
 
 
 def main() -> int:
+    manifest = _manifest()
     judged = auditrecord.judge(HERE)
     sys.stdout.write(auditrecord.render(judged, auditrecord.SUITE))
-    manifest = _manifest()
     swept, notes = _mutation_sweep(manifest)
     findings = (
         _second_signature_path(manifest)
         + swept
+        + _tree_head_check(manifest)
         + _dating_sweep(manifest)
+        + _dating_reading_sweep(manifest)
+        + _binding_sweep(manifest)
         + _section_sweep(manifest)
         + _aggregation_check(manifest)
         + _set_bundle_profile()
@@ -1032,7 +1354,8 @@ def main() -> int:
         print(
             "check: a second Ed25519 library agrees, every rule and dating rule is "
             "load-bearing, and "
-            f"each of {len(SECTION_READINGS)} weakened section readings fails its own members"
+            f"each of {len(SECTION_READINGS) + len(DATING_READINGS)} weakened readings fails "
+            "its own members"
         )
         return 0
     return 1

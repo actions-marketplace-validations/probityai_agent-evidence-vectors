@@ -12,7 +12,7 @@ term to mean one thing across vendors, including teams who want to map their own
 
 Install the Python package: `pip install agent-evidence-vocabulary==0.9.0`.
 
-agent-evidence is the open record format. The `probityai` command checks and grades records against it: `pip install probityai==0.1.1`.
+agent-evidence is the open record format. The `probityai` command checks and grades records against it: `pip install probityai==0.1.2`.
 
 ## Quick start
 
@@ -45,7 +45,7 @@ system emits it; the rules are in
 [GOVERNANCE.md](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/GOVERNANCE.md).
 The first crosswalk came from an independent implementation of the Adversarial Execution Evidence
 predicate, in
-[pull request 2](https://github.com/probityai/agent-evidence-vocabulary/pull/2).
+[pull request 2](https://github.com/probityai-archive/agent-evidence-vocabulary/pull/2).
 
 ## Documentation
 
@@ -58,6 +58,17 @@ predicate, in
 | [Agent change admission predicate](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/docs/predicates/agent-change-admission-v1.md) | the signed decision that admits or rejects a change to an agent's harness, and how to verify it |
 | [Done verification terms](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/docs/done-verification.md) | the eight terms for deciding that an agent's work is done from outside the agent, each with its check, and the crosswalks to Claude Code goals, Codex goals and in-toto 604 |
 | [Incident response terms](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/docs/incident-response.md) | the fifteen terms for telling a decision, an action, an effect and a restart apart after an incident, each with its check, and the crosswalks to NIST, AWS, OWASP and AIIR |
+| [Incident assessment terms](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/docs/incident-assessment.md) | the fifteen terms for recording what an incident classification rests on, answering the nine evidence questions of a draft framework for classifying AI control incidents, each with its check |
+| [Principal identity terms](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/docs/principal-identity.md) | the four terms for who stands behind a token's issuer, whether its key was pinned, which party published the key set, and whether the signer of a passport or attestation has a stake in what it vouches for, with the crosswalks to Workday Agent Passport and ServiceNow AI Passport |
 | [Releasing](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/docs/RELEASING.md) | how a version is cut, tagged and checked |
 | [GOVERNANCE.md](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/GOVERNANCE.md) and [CONTRIBUTING.md](https://github.com/probityai/agent-evidence-vectors/blob/main/packages/vocabulary/CONTRIBUTING.md) | the promotion rules, and how to file a crosswalk |
 | [agent-evidence-vectors](https://github.com/probityai/agent-evidence-vectors) | the predicate specification and conformance vectors this vocabulary describes |
+
+## Verify the release
+
+Every file of a release carries a PEP 740 attestation naming the GitHub workflow that built it. Check one file:
+
+```sh
+pip install pypi-attestations
+pypi-attestations verify pypi --repository https://github.com/probityai/agent-evidence-vectors pypi:<file name>
+```

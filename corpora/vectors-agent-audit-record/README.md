@@ -14,17 +14,75 @@ bind consumption state with an operation key, then the rows written for
 revision 02: `A21` (an `api-key` agent authentication), `SQ1` to `SQ5` (the
 `sequence` member and record identity) and `R10` to `R16` (OpenTimestamps
 anchors and the delegation root), then the rows written for revision 03:
-`IS1` and `IS2`, a record issued before its interval was sealed, and `PS1` and `PS2`, principal standing under the `v2` predicate type URI (below), then the rows written for revision 04: `CS41` to `CS49`, the payee and the settled terms of a paid call, and `PR1` to `PR11`, the authenticated principal ([proposed text](../../docs/proposals/audit-record-04-principal.md)), and `DS1` to `DS10`, whose data a call touched and for what purpose ([proposed text](../../docs/proposals/audit-record-04-data-subject.md)), and `PS3` to `PS5`, principal standing established from a published commitment (below). Each carries `draftRevision` and the
-identifier the draft prints. After them come `X1` to `X18`, each an existing member with one field changed that reaches a refusal code no earlier member produced: the JSON profile (`X1`, `X2`), `issuedAt` without an offset (`X3`), the statement and predicate types (`X4`, `X5`), consumption shape and the operation key (`X6`, `X7`), the first subject (`X8`), an envelope and a statement that cannot be read (`X9`, `X10`), a retention entry that is malformed or names another envelope or an unexpected or unreadable delegation root (`X11` to `X14`), a retained member whose record or entry cannot be read (`X15`, `X16`), and a set that cannot be read or whose records are malformed (`X17`, `X18`). [`INDEX.md`](INDEX.md) lists every member beside its
+`IS1` and `IS2`, a record issued before its interval was sealed, and `IS3` and `IS4`, two members for the same sentence of Section 5.1 that no Appendix B row isolates, on `issuedAt` written with a zone offset other than `Z`, and `PS1` and `PS2`, principal standing under the `v2` predicate type URI (below), then the rows written for revision 04: `CS41` to `CS49`, the payee and the settled terms of a paid call, and `PR1` to `PR27`, the authenticated principal, its identity provider and its issuer key pin ([proposed text](../../docs/proposals/audit-record-04-principal.md)), and `DS1` to `DS10`, whose data a call touched and for what purpose ([proposed text](../../docs/proposals/audit-record-04-data-subject.md)), and `PS3` to `PS5`, principal standing established from a published commitment (below), with `PS6` beside them for a sentence of Section 5.4 of -04 that Appendix B has no row for, and `A22` and `A23`, accept members for a sentence of Section 4.3 (an offset other than Z) and of Section 4.2 (subject names that differ) of -04 that Appendix B has no row for. Each carries `draftRevision` and the
+identifier the draft prints. After them come `X1` to `X18`, each an existing member with one field changed that reaches a refusal code no earlier member produced: the JSON profile (`X1`, `X2`), `issuedAt` without an offset (`X3`), the statement and predicate types (`X4`, `X5`), consumption shape and the operation key (`X6`, `X7`), the first subject (`X8`), an envelope and a statement that cannot be read (`X9`, `X10`), a retention entry that is malformed or names another envelope or an unexpected or unreadable delegation root (`X11` to `X14`), a retained member whose record (`X15`, [proposed text](../../docs/proposals/audit-record-05-unreadable-record.md)) or entry (`X16`) cannot be read, and a set that cannot be read or whose records are malformed (`X17`, `X18`). Then comes `T3b`, which is `T3` for a parser that keeps the first occurrence of a repeated name (below). `CS57` is a settlement of 0 that names a transaction (below). The last are `C4`, `CS56`, `R29` and `R30`, one member for each of four rules that no earlier member isolated ([below](#four-rules-no-earlier-member-isolated)). [`INDEX.md`](INDEX.md) lists every member beside its
 file.
 
 [![Checked with Probity](https://img.shields.io/badge/checked-with_Probity-blue?style=flat-square&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEX8%2B%2Bzr5NPgyrfKyLnSq5Wzo4tWltqRkZI2kPU1kvk1j%2FMwkPgzjfI2jO80jO40jO3MdWOZc1SLblN1aFxxXFJzVDY2i%2B40i%2B00i%2Bw0i%2Bs0ius1iOZAapwugNYtdbUqaq0qV4tkRzJXOB47Oz43JRkjNEYiHBwlFxIfFxMcEg0XEQ0WEAwXDAUWCAEOCQcJAgCa503RAAAB3klEQVR42rWT2ZacIBCGceHYoN240SK2Crig4vL%2BbxfszJyZTmaSm6S4rI9a%2FwK3vxj41wDj5E9AwS%2Foxjn7DmARqgVHCBHyJcBxJeZtEG2Nv4hAGEPXYVumddvWAbFfgJJECDfDukxa63ldmw%2FiCTCEK%2BteFzNbQI%2BbQPwzwKJGjNO2LMacxNqK1wgcNfO2mqfbHMs8NEkeXT8AjurRTKfbMlqOa5vFyc8cZclu4PSvWptlPlOMeb4PsQu78MoYQWFIwKUet0nPZl%2FMki1H3x%2FKd1PVhhdkS2tDgM7m9bR3XX8EXtYde59SSVVXNx2NMwuIbbGl74HUu%2BcFXrArSpXqlVSpGz8sUG%2FjoCej1RHA6ZAgl1SmUvVUQjduEGDIdt0MxuwjCHYNAZSwT1IbhaZ%2BFt7BrUAXbguxnx3gZ9AJVJLal0hKaYv4OShGbu249Z4F4jhQ1PcpTUYLDBF5WxZB9dBB14O%2Bm6eu48QQpjBXIizf113iS9sF0LYxZMD1PODbVvtznu96sGOrWyFEiwQEwHNcC8gaF58UxfG1qiqMqzx2AACJ0i0qXyRXEIwjwnD1SBOYdKJ%2B7vxF1eRUaxGF9ePRVgiX3xxOccdhiK5v6v%2Fysgp2Z%2BR%2F3ebv9gP5RU8tSdZhDwAAAABJRU5ErkJggg%3D%3D)](https://github.com/probityai/probity)
+
+## Which text each member tests
+
+Every member is **published** or **proposed**. A published member carries
+`draftRevision`, always a revision the IETF has published (the manifest lists
+them under `publishedRevisions`, with the SHA-256 of each text): for a row, the
+first revision whose Appendix B prints it; for a member carrying
+`draftSection`, the revision whose section first states its rule, which keeps
+that revision when a later Appendix B also prints the row (`X2`, `X3`, `X8`
+to `X14` and `X16` are -03 members that -04 prints). A proposed member carries
+`proposed`, naming the next revision its rule is proposed for and the proposed
+text under [`docs/proposals/`](../../docs/proposals/), and no `draftRevision`,
+because no published revision states the rule it tests. `textCounts` gives the
+split: 245 published and 33 proposed at this commit. The reference readers (Python
+and Go) judge a published member under the latest published text and a proposed
+member under the proposed text, and the generator refuses a published member
+whose declared verdict is not the one the latest published text prints: its
+Appendix B row, or the sentence that names a member open.
+
+**Correction to v0.39.0.** Release v0.39.0 declared `FR2` malformed and `PS1b`
+valid, the readings of the freshness boundary proposed for revision 05
+([proposed text](../../docs/proposals/audit-record-04-evaluated-at.md)), while
+both kept their published labels. The published text says otherwise: Section
+5.4 of -04 says "an age equal to maxAge is fresh (vector FR2)", its Appendix B
+prints `FR2` as valid, and the same section says both `valid` and `malformed`
+are conforming verdicts for `PS1b`. The member bytes never changed. This
+release restores both to what v0.38.0 declared (`FR2` valid, `PS1b` open with
+two readings), and the proposed boundary is tested on bytes of its own: `FR28`
+(`FR2` as a record of its own, malformed under the proposed text) and `PS1c`
+(`PS1b` as a record of its own, valid under the proposed text), both labelled
+proposed. A verifier of the published text scored against v0.39.0 should score
+`FR2` and `PS1b` against this release instead.
+
+**`X15` is proposed, although -04 prints it.** Its record cannot be read, so it
+gives no `issuedAt` to date. Appendix B of -04 prints the entry malformed, and no
+section of -04 states a rule that makes it so. Through v0.41.0 the member was
+published and declared the entry malformed. It now declares the dating check
+`not-evaluated`, under text proposed for revision 05
+([proposed text](../../docs/proposals/audit-record-05-unreadable-record.md)). Its
+bytes, its identifier and its record verdict are unchanged. This is not the case of
+`FR2` above, whose published result a sentence of -04 states and which keeps it.
+Reported by robertolocatelli81-dev in
+[#625](https://github.com/probityai/agent-evidence-vectors/issues/625).
+
+[Revision 04](https://datatracker.ietf.org/doc/draft-gilda-audit-agent-audit-record/04/)
+was published on 19 November 2026, and its Appendix B prints all 68 members
+that were proposed for it: `CS18` to `CS54`, `PS3` to `PS5`, `PR1` to `PR11`,
+`DS1` to `DS10`, and `X1`, `X4`, `X5`, `X6`, `X7`, `X17` and `X18`. They carry
+`draftRevision` -04, and the pages under `docs/proposals/` that held their text
+are the record of it before publication. A verifier conforms to -04 when it
+reaches the manifest verdict on every member whose `draftRevision` is -04 or
+earlier. The generator derives each label from the published texts vendored
+under [`spec-vendored/`](spec-vendored/) and refuses a member that is published
+and proposed at once, a label naming a section the revision does not carry, a
+section entry that names no revision earlier than the Appendix B that prints
+the row, and a proposed member whose text is missing.
 
 ## Which revision this tests
 
 | Release | Draft revision the corpus tests | Members |
 | --- | --- | --- |
-| The release after v0.28.0 | `draft-gilda-audit-agent-audit-record-03`, and rows of `-04` | every member the v0.28.0 row lists, rows `IS1`, `IS2`, `PS1` and `PS2` of -03 and the open member `PS1b` beside them, and rows `CS41` to `CS54` written for -04 |
+| After v0.41.0 | `draft-gilda-audit-agent-audit-record-04` | all 245 members: every member the row below lists except `X15`, which is now proposed (above); with `PS6`, labelled -04 from Section 5.4, `IS3` and `IS4`, labelled -03 from Section 5.1, `A22` and `A23`, labelled -04 from Sections 4.3 and 4.2, `T3b`, labelled -00 from Section 4.1.2, `CS57`, labelled -04 from Section 5.9, and `C4`, `CS56`, `R29` and `R30`, each labelled with the revision whose section first stated its rule |
+| v0.38.0 to v0.41.0 | `draft-gilda-audit-agent-audit-record-04` | 235 members: every member the row below lists, with the 68 rows -04 first prints labelled -04 |
+| After v0.28.0, before v0.38.0 | `draft-gilda-audit-agent-audit-record-03`, and rows of `-04` | every member the v0.28.0 row lists, rows `IS1`, `IS2`, `PS1` and `PS2` of -03 and the open member `PS1b` beside them, and rows `CS41` to `CS54` written for -04 |
 | v0.28.0 | `draft-gilda-audit-agent-audit-record-02` | the 99 Appendix B rows of -00, 7 Section 5.4 members, 22 rows of -01 and 13 rows of -02 |
 | v0.27.0 | `draft-gilda-audit-agent-audit-record-00`, and 22 rows of `-01` | the 99 Appendix B rows, 7 Section 5.4 members and 22 rows of -01 |
 | v0.26.0 to v0.26.2 | `draft-gilda-audit-agent-audit-record-00`, and five rows of `-01` | the 99 Appendix B rows, 7 Section 5.4 members and 5 rows of -01 |
@@ -42,8 +100,12 @@ digests of member bytes and moved where a member gained its inputs.
 v0.18.1, v0.25.0, v0.26.0, v0.27.0 and v0.28.0 and says what changed.
 
 Each member is a DSSE envelope whose payload is an in-toto Statement carrying one
-agent audit record, except `R1` to `R16`: each of those is a retained record, a
-JSON object carrying the `envelope` beside its `retention` entry (Section 4.7).
+agent audit record, except `R1` to `R30` and `X11` to `X15`: each of those is a retained
+record, a JSON object carrying the `envelope` beside its `retention` entry (Section 4.7).
+Every file under `retained/` has this `{envelope, retention}` shape, so a verifier unwraps
+it before stage 1 and verifies the `envelope`. A reader that does not unwrap it scores
+the file as if it were the envelope itself: a member that must be accepted is refused,
+and `X15`, whose expected code is `not-parseable`, is refused for the wrong sentence.
 What a conforming verifier must reach is in the manifest, never in the file, so
 a member cannot be scored without being read.
 
@@ -64,7 +126,7 @@ uv run --extra generators python vectors-agent-audit-record/check_vectors.py
 To score your own verifier, run it over each `statements/<id>.json` with the
 observer public key from `keys.observer.publicKey`, configured to accept the
 manifest's `predicateType`, or the member's own `predicateType` where the member
-carries one (`PS1`, `PS1b` and `PS3` to `PS5` carry the `v2` URI), then score each verdict:
+carries one (`PS1`, `PS1b` and `PS3` to `PS6` carry the `v2` URI), then score each verdict:
 
 - an accept or reject member conforms when your verdict equals
   `expected.verdict`;
@@ -77,7 +139,7 @@ carries one (`PS1`, `PS1b` and `PS3` to `PS5` carry the `v2` URI), then score ea
   takes `valid`. `N1` had two readings under revision 02; -00 gives it one,
   `valid`, because the anchor in `correlation.externalAnchor` dates nothing by
   itself;
-- a retained member (`R1` to `R16`) is scored twice: the envelope's verdict
+- a retained member (`R1` to `R30`) is scored twice: the envelope's verdict
   against `expected.verdict`, and your dating check against `expected.dating`
   (below).
 
@@ -94,6 +156,65 @@ conforms = my_verdict in conforming_verdicts(entry)
 draft does not define codes, so a verifier is scored on the verdict alone; the
 codes are published so two implementations can compare where they stopped.
 
+## The external-verifier contract
+
+A named verifier runs over this corpus through the harness and the GitHub
+Action:
+
+```sh
+uvx agent-evidence-vectors==<release> --corpus vectors-agent-audit-record \
+  --verifier "<your verifier>" --report report.json
+```
+
+```yaml
+- uses: probityai/agent-evidence-vectors@<release tag>
+  with:
+    corpus: vectors-agent-audit-record
+    verifier: <your verifier>
+```
+
+The contract, identifier
+`https://probityai.github.io/agent-evidence-vectors/contract/agent-audit-record/v1`:
+
+- **Invocation.** `<verifier> <corpus-dir>/<member file> --json`, once per
+  member. The file is under `statements/`, `sets/` or `retained/`. The verifier
+  takes the observer key (`keys.observer.publicKey`), the accepted predicate
+  type and the anchor trust (`anchorTrust`) from the `MANIFEST.json` above the
+  member file, and reads nothing under `expected`.
+- **Output.** The last nonempty stdout line is one JSON object. `verdict` is
+  `valid` or `malformed`, and `codes` is an array of strings. Exit status 0
+  means `valid` and 1 means `malformed`. Any other status, or a status that
+  disagrees with `verdict`, counts as a disagreement.
+- **Members that declare more.** A valid answer carries `derivedTier` where the
+  entry declares one. A member declaring `withinLimit` needs `withinLimit`. A
+  set member (`sets/`) needs `set`: `verdict`, `codes`, and `missing` and
+  `withinLimit` where declared. A retained member (`retained/`) needs `dating`:
+  `entry`, `codes`, `datedAt` and `receipt` (absent where the entry has none),
+  and `delegationRoot.result`, plus `delegationRoot.algorithm` where declared.
+  `delegationRoot.binding` and `delegationRoot.keyThumbprint` may be reported
+  beside them.
+- **Scoring.** The verdict must be one of `conforming_verdicts(entry)`. The tier,
+  `withinLimit`, the `set` verdict, `missing` and `withinLimit`, and the
+  `dating` entry, `datedAt`, `receipt` and `delegationRoot` must equal what the
+  entry declares. Where the entry declares `delegationRoot.binding`, an answer
+  that leaves it out is read as `not-established`, never as a pass, and a
+  reported `keyThumbprint` must equal the declared one. No code array is scored: the record's `codes`, and the code
+  arrays inside `set` and `dating` (compared as sets), are reported under
+  `reasonParityNotes`, because the draft defines verdicts and results and not
+  codes. Only published members are scored. On a proposed member (see "Which
+  text each member tests") a difference is a note, the row reads
+  `differs-from-proposed`, and `totals.proposedDiffer` counts it. Each member's
+  `aggregation` block and the corpus-level claims (counts, digests, text
+  labels) are checked by the harness whatever verifier runs.
+
+The reference reader answers under the same contract, so it can stand in for
+your verifier when you wire the job:
+
+```sh
+agent-evidence-vectors --corpus vectors-agent-audit-record \
+  --verifier "python3 -m agent_evidence_vectors.auditrecord"
+```
+
 ## Independent runs
 
 The first reader from outside this repository is Mayur Agnihotri's
@@ -101,7 +222,7 @@ The first reader from outside this repository is Mayur Agnihotri's
 written from the draft, RFC 8785, RFC 7493 and DSSE and sharing no code with the
 reference reader. It agreed on 47 of 47 members of v0.16.0, the revision 01
 corpus. Our rerun of it, pinned by digest, is in
-[`interop/wimse-agent-audit-record-reader-2026-10-01`](../interop/wimse-agent-audit-record-reader-2026-10-01/README.md).
+[`interop/wimse-agent-audit-record-reader-2026-10-01`](../../interop/wimse-agent-audit-record-reader-2026-10-01/README.md).
 Lars Kersten Kroehl of MolTrust ran all 68 members of v0.18.1, the revision 02
 corpus, with the reference reader and reproduced every declared verdict
 ([AUDIT list, 21 October 2026](https://mailarchive.ietf.org/arch/msg/audit/Wdv-fOIodjvF3z9OUFNfXLGP0ts)).
@@ -120,7 +241,7 @@ write equals `afterRoot`; and a record with no write carries equal roots. Each
 comparison has its own reject member: `E4` breaks only the start, `E2` a link
 between two writes, `E5` only the end, and `E6` is the empty case. Appendix B
 has a row for `E2` only, so `E4`, `E5` and `E6` are Section 5.3 members.
-[`scripts/write-chain-replay-test.py`](../scripts/write-chain-replay-test.py)
+[`scripts/write-chain-replay-test.py`](../../scripts/write-chain-replay-test.py)
 drops each comparison from the reference reader in turn and requires the judge
 to catch exactly that member.
 
@@ -271,9 +392,9 @@ in [#213](https://github.com/probityai/agent-evidence-vectors/issues/213).
 
 - Retry identity is the operation key, scoped by `limitDigest`. A call whose key
   is held is a retry: its `requestDigest` and amount must be the held entry's
-  (`CS10` refuses one key reused for another request), and it is not counted
-  twice (`CS4`). A call whose key is not held is a new operation and is counted
-  even when its `requestDigest` equals a held entry's (`CS11`, `CS12`). A
+  (`CS10` refuses one key reused for another request, `CS56` for another
+  amount), and it is not counted twice (`CS4`). A call whose key is not held is a
+  new operation and is counted even when its `requestDigest` equals a held entry's (`CS11`, `CS12`). A
   `requestDigest` is a content digest over action, arguments and resource, so
   two identical intended payments share one; only the key tells them apart.
 - A verifier derives `withinLimit`, and the manifest carries it in
@@ -373,9 +494,15 @@ in [#213](https://github.com/probityai/agent-evidence-vectors/issues/213).
   calls can settle between the two records.
 
   An x402 EVM `upto` permit that settles 0 sends no transaction, so
-  `settled.transaction` is the empty string there and nowhere else: valid at
-  `amount` 0 recorded with `source` `chain` (`CS50`), `consumption-value-invalid`
-  at any other amount (`CS51`). The permit's nonce is still unspent, so its
+  `settled.transaction` is the empty string when `amount` is 0 and only then:
+  valid at `amount` 0 recorded with `source` `chain` (`CS50`),
+  `consumption-value-invalid` at any other amount (`CS51`), and a transaction
+  named at `amount` 0 is `consumption-value-invalid` too (`CS57`). Section 5.9
+  says the string is empty there without saying that the record is otherwise
+  malformed, as it does for `CS51`; the corpus reads it so. Through v0.41.0
+  both reference readers accepted that last record; robertolocatelli81-dev found
+  the gap ([#625](https://github.com/probityai/agent-evidence-vectors/issues/625),
+  point 6). The permit's nonce is still unspent, so its
   facilitator can settle up to the maximum until the permit's `deadline`
   (vendrell46's zero-settlement case on #307). The record keeps the operation key
   in `held`, with its amount and a `deadline` written as the record writes
@@ -397,9 +524,11 @@ by its id alone fails `CS39`, dropping each payee and settled check fails `CS42`
 `CS44`, `CS45` and `CS46`, `CS47` and `CS49` in turn, counting the held
 amount rather than the settled one fails `CS48` and `CS54`, refusing an empty transaction at
 an amount of 0 fails `CS50`, `CS53` and `CS54`, accepting one at any other amount
-fails `CS51`, not requiring the deadline fails `CS52`, dropping the hold's set
-check fails `CS53` alone, and ending the hold only after the deadline, not at it,
-fails `CS54`. The Go rail in `corpora/` runs
+fails `CS51`, accepting a named transaction at 0 fails `CS57`, not
+requiring the deadline fails `CS52`, dropping the hold's set
+check fails `CS53` alone, ending the hold only after the deadline, not at it,
+fails `CS54`, and allowing no skew tolerance on the issue or the expiry side of a
+principal's token fails `PR13` or `PR12`. The Go rail in `corpora/` runs
 the same sweep.
 
 ## Principal standing and the v2 URI: `PS1`, `PS2` and `PS1b`
@@ -441,9 +570,9 @@ generator reproduces his bytes and file identifiers.
 
 `check_vectors.py` holds both sides: a reader that applies the extended set
 under the `v1` URI as well fails exactly `PS2`, and a reader that accepts the
-`v2` URI with the `v1` set fails exactly `PS1` and `PS3` to `PS5` (below).
+`v2` URI with the `v1` set fails exactly `PS1` and `PS3` to `PS6` (below).
 
-## Principal standing from a published commitment: `PS3` to `PS5`
+## Principal standing from a published commitment: `PS3` to `PS6`
 
 Some deployments establish principal standing without a lookup by identifier:
 the source publishes a signed standing commitment, the presenter proves standing
@@ -471,13 +600,29 @@ built on `PS1` and judged under the `v2` URI.
   record says why a decision denied, so `PS5` differs from `PS4` in the case it
   states and in its own `recordId`, not in the shape a verifier checks.
 
+`PS6` tests the paragraph of Section 5.4 of -04 that the three rows follow,
+under which the relying party pins the publisher. Appendix B has no row for it,
+so it carries `draftSection` 5.4. It comes from
+[#402](https://github.com/probityai/agent-evidence-vectors/issues/402) and is
+built on `PS5`.
+
+- `PS6`: the presenter proves standing against a commitment from a publisher
+  outside the relying party's pin. That commitment is never an input: the entry
+  carries the as-of time of the pinned publisher's commitment the decision point
+  held, and the record is `evaluated` with `deny`, as `PS5`. Holding no
+  commitment from the pinned publisher is `PS3`. No entry member names a
+  publisher, so `PS6` differs from `PS5` only in the case it states and in its
+  own `recordId`. If a later revision adds an entry member that names the
+  publisher, an entry naming a publisher outside the pin becomes the reject
+  companion of `PS6`.
+
 `check_vectors.py` holds `PS3` to the sentence that a `lastResult` of `none` is
 never established, beside `A18`, `A20` and `FR4`.
 
 ## Retained records and the dating check: Section 4.7
 
-A signature says who signed a record and nothing about when. `R1` to `R16` are
-the record `A1` (or, for `R13` to `R15`, `A1` carrying `delegation.rootDigest`) beside the retention entry a retaining party keeps for it. The
+A signature says who signed a record and nothing about when. `R1` to `R30` are
+the record `A1` (or, for `R13` to `R15` and `R25` to `R28`, `A1` carrying `delegation.rootDigest`) beside the retention entry a retaining party keeps for it. The
 envelope is valid in every one, and what each row tests is the dating check of
 Section 4.7.1, which the manifest carries in `expected.dating` beside the
 verdict and which never changes it:
@@ -486,7 +631,8 @@ verdict and which never changes it:
   validates over `envelopeDigest`; it is absent when none validates (`R8`).
   No issuance time the record states dates it, so `R2` is dated by the
   sender's own anchor at 11:04:20, earlier than the retaining party's.
-- `entry` is `well-formed` or `malformed`, and `codes` names the reference
+- `entry` is `well-formed`, `malformed`, or, under text proposed for revision 05,
+  `not-evaluated` for a record that cannot be read (`X15`), and `codes` names the reference
   reader's first refusal: a received record with no anchor of origin
   `retainer` (`R4`), a `receivedAt` more than the 300-second skew tolerance
   before `issuedAt` (`R6`) or after the retaining party's earliest anchor
@@ -506,7 +652,14 @@ verifier already holds. The manifest publishes those heads under
 `anchorTrust.treeHeads`, each with the log identifier, size, root and
 timestamp; a head held this way, rather than by its signature, is what makes
 the anchor a hash commitment under Section 4.7.2, and the head's timestamp is
-the anchor's time. `envelopeDigest` is the SHA-256 of the RFC 8785 bytes of the
+the anchor's time. Each anchor is in a test log of its own, with one head, so a
+verifier may hold the heads by log identifier and size: a log has one root for
+each size. Through v0.41.0 every anchor named one log, and `treeHeads` pinned
+several roots for it at sizes 3 and 4. Only the log identifier inside each proof
+changed: the roots, the times and every expected result are the same. A file
+identifier is a digest of the file, so it moved for `T3`, for `X14` and for each
+`R` member whose log identifier changed; match members across releases by
+`draftId`. `envelopeDigest` is the SHA-256 of the RFC 8785 bytes of the
 envelope object as the file carries it.
 
 `R10` to `R12` and `R16` carry `opentimestamps` anchors. The proof is a
@@ -526,8 +679,30 @@ built itself, which still validates because only the header is trusted.
 digest the record's `delegation.rootDigest` names: equal digests establish the
 root (`R13`), an omitted element leaves it `not-established` and never a pass
 (`R14`), and an element whose digest differs is
-`entry-delegation-root-mismatch` (`R15`). `R1` to `R12` and `R16` carry no
+`entry-delegation-root-mismatch` (`R15`). `R1` to `R12`, `R16`, `R29` and `R30` carry no
 `rootDigest` and report `not-established`.
+
+An established root says the verifier held the key the record names, and
+nothing about whom that key belongs to. A key set (`application/jwk-set+json`)
+whose keys carry no certificate gives the key and the curve its JWK names, and names
+no party, so `delegationRoot` reports the key's RFC 7638 `keyThumbprint` beside
+`algorithm` and the key's `binding` to a party as `not-established`, never as a
+pass: `R13` for an Ed25519 key, and `R25` for a P-256 key with no `x5c`, built
+from a fixed scalar in [`gen_vectors.py`](gen_vectors.py). `R25` tests text
+proposed for the next revision
+([proposed text](../../docs/proposals/audit-record-05-delegation-root-binding.md)).
+A verifier that reports the binding established for a key set disagrees with
+the corpus, and `check_vectors.py` refuses a scoring that lets it pass.
+
+`delegationRoot.algorithm` is the key's JWK `crv` value exactly as the key carries
+it: `Ed25519` or `Ed448` for an `OKP` key, `P-256`, `P-384` or `P-521` for an `EC`
+key. It is never the key's `alg` member, a JOSE algorithm identifier such as
+`ES256` or `EdDSA`, or a composed name such as `ECDSA-P-256`, so `R13` reports
+`Ed25519` and `R25` reports `P-256`. A key set whose digest equals
+`delegation.rootDigest` but which names no single one of those five curves makes
+the entry malformed (`entry-delegation-root-unreadable`) and leaves the root
+`not-established`: one X25519 key (`R26`), an Ed25519 key beside a P-256 key
+(`R27`), and no key (`R28`). `R26` to `R28` test the same proposed text as `R25`.
 
 ## The sequence member and record identity: `SQ1` to `SQ5`
 
@@ -545,6 +720,35 @@ counted as a conflict.
 presented with the request that is not an OAuth access token. It is valid, and
 authentication sits outside the request digest.
 
+## Four rules no earlier member isolated
+
+A reader could weaken any one of these rules and still reach every declared
+result. robertolocatelli81-dev found them with a mutation run on a reader of
+their own ([#625](https://github.com/probityai/agent-evidence-vectors/issues/625),
+point 4). The published text states all four, so each member is published.
+
+- `C4` is `A1` with `committedAt` equal to `openedAt`. Section 5.7 says the
+  commitment is strictly before the interval, so it is malformed. `C2` is one
+  second past the same bound.
+- `CS56` is `CS4` with `requested` 20000 where the held entry's `amount` is
+  12000, the operation key and the request digest unchanged. Section 5.9 holds a
+  retry to the held digest and the held amount, and `CS10` changes only the
+  digest. A retry is not counted, so a reader that skips the amount lets 8000
+  through in no total.
+- `R29` carries one OpenTimestamps proof. It names block 880012 and commits to
+  the Merkle root of block 880013, and the manifest holds both headers. The proof
+  does not validate at the height it names (Section 4.7.2), so the record is not
+  dated and the entry stays well-formed. A reader that skips the comparison dates
+  it at 11:10:00, and one that looks the root up at any height at 11:20:00.
+- `R30` carries two OpenTimestamps proofs that both validate. Block 880018 has
+  the header time 11:50:00 and block 880019 the earlier 11:45:00, which Bitcoin
+  allows. Section 4.7.2 orders two such anchors by height, so the record is dated
+  at 11:50:00. A reader that orders them by time, or takes the first in the array,
+  gives 11:45:00.
+
+`check_vectors.py` weakens each rule in the reference reader and requires exactly
+its own member to fail.
+
 ## What the members are built from
 
 Every reject member is its `from` member with the one mutation its row names.
@@ -554,11 +758,17 @@ keys are published test keys derived from fixed seeds in
 [`gen_vectors.py`](gen_vectors.py): the observer key signs every envelope, and
 the agent key signs nothing and is the key `agent.signers` names.
 
-Four readings the draft leaves to the corpus, stated so they can be checked:
+Readings the draft leaves to the corpus, stated so they can be checked:
 
 - `T2` is signed over its declaration-order bytes. A verifier that checks the
   signature over the carried bytes accepts it; one that derives the RFC 8785
   bytes itself, as the draft requires, refuses it.
+- `T3` and `T3b` repeat `agent.id`, and each carries `A1`'s signature. In `T3`
+  the last occurrence is `A1`'s value and in `T3b` the first, so a parser that
+  keeps that occurrence reads `A1` and finds a signature that verifies. Only the
+  refusal of the repeated name (Section 4.1.2) refuses the member for that
+  parser. Through v0.41.0 the signature of `T3` covered the bytes it carries, so
+  a verifier with no such rule still refused it at the signature.
 - `F5` reaches "beacon-anchored with externalAnchor removed" by changing
   `timeBasis` on `A1`, which carries `asserted` and no anchor. `N1` is `A1`
   with an anchor carried under `beacon-anchored`, so `A1` itself raises no

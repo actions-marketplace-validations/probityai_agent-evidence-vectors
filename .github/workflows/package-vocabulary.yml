@@ -2,12 +2,13 @@ name: package-vocabulary
 
 # Every check of packages/vocabulary, run from the package directory. ci.yml
 # calls this when a change touches packages/vocabulary or a shared file. The
-# jobs are the ones probityai/agent-evidence-vocabulary ran before its import:
+# jobs are the ones probityai-archive/agent-evidence-vocabulary ran before its import:
 # validate.yml, python-distribution.yml (its build and qualification; the
 # release itself is release.yml, unit agent-evidence-vocabulary), readme.yml,
 # commit-message-lint.yml and identity-scan.yml. Its weekly history audit and
-# OSV scan are package-vocabulary-schedule.yml; codeql.yml and scorecard.yml
-# moved to the repository root; the root dco.yml replaces the package copy.
+# OSV scan are package-vocabulary-schedule.yml; the codeql check (a job of the
+# root ci.yml) and scorecard.yml moved to the repository root; the root dco.yml
+# replaces the package copy. The workflow names above are the old repository's.
 
 on:
   workflow_call:
@@ -41,9 +42,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download v2.3.8 --repo google/osv-scanner \
-            --pattern osv-scanner_linux_amd64 --output ./osv-scanner --clobber
-          chmod +x ./osv-scanner
+          python3 ../../scripts/fetch-tool.py --repo google/osv-scanner --tag v2.3.8 \
+            --asset osv-scanner_linux_amd64 --dest ./osv-scanner --executable \
+            --sha256 bc98e15319ed0d515e3f9235287ba53cdc5535d576d24fd573978ecfe9ab92dc
           ./osv-scanner scan source --lockfile=requirements.txt
 
       - run: python3 scripts/validate_crosswalks.py
@@ -108,6 +109,14 @@ jobs:
           # the three crosswalks filed for the section validate. Offline.
           python3 scripts/test_done_verification.py
 
+      - name: Hold registry.py and the vectors to known_from
+        run: |
+          # known_from carries no closed values; each case states a party's
+          # knowledge lag, worked out by hand, or the refusal registry.py must
+          # give, and the manifest must be its generator's output. Offline.
+          python3 scripts/gen_known_from_vectors.py --check
+          python3 scripts/test_known_from.py
+
       - name: Hold the registry, the validator and the guide to incident_response
         run: |
           # Each of the eleven incident_response terms starts proposed with no
@@ -116,6 +125,17 @@ jobs:
           # section validate. Offline.
           python3 scripts/test_incident_response.py
 
+      - name: Hold the registry, the validator and the guide to incident_assessment
+        run: |
+          # Each incident_assessment term starts proposed with no issuer and
+          # carries the check a verifier applies, the nine Table 9 questions
+          # are each served by a term, every registered value is accepted and
+          # an unregistered one refused, the guide names every term and
+          # value, and the definition and guide of observer_failure_coupling
+          # state that a substrate observation implies neither value and
+          # give it none. Offline.
+          python3 scripts/test_incident_assessment.py
+
       - name: Hold the registry, the validator and the guide to multi_agent_run
         run: |
           # Each multi_agent_run term starts proposed with no issuer and
@@ -123,6 +143,45 @@ jobs:
           # accepted and an unregistered one refused through the registry, and
           # the guide names every term and every value. Offline.
           python3 scripts/test_multi_agent_run.py
+
+      - name: Hold the registry, the validator and the guide to principal_identity
+        run: |
+          # Each principal_identity term starts proposed with no issuer and
+          # carries the check a verifier applies, every registered value is
+          # accepted and an unregistered one refused, the guide names every
+          # term and value, registry.identity_provider derives the expected
+          # provider for each issuer in its table, and registry.signer_stake
+          # derives the expected stake for each signer, party list and stake
+          # table in its table. Offline.
+          python3 scripts/test_principal_identity.py
+
+      - name: Hold the registry, the validator, the guide and the vectors to decision_receipt
+        run: |
+          # Each decision_receipt term starts proposed with no issuer and carries
+          # the check a verifier applies, every registered value is accepted and
+          # an unregistered one refused, the guide names every term and value,
+          # the vector manifest is its generator's output, and registry.py
+          # derives from every case the value or refusal the case states. Offline.
+          python3 scripts/test_decision_receipt.py
+
+      - name: Hold the registry, the validator and the guide to record_binding
+        run: |
+          # Each record_binding term starts proposed with no issuer and carries
+          # the check a verifier applies, every registered value is accepted and
+          # an unregistered one refused, the guide names every term and value,
+          # and registry.py gives the expected value or refusal for every number
+          # token, sequence and key-history case. Offline.
+          python3 scripts/test_record_binding.py
+
+      - name: Hold the registry, the validator and the guide to evaluation_claim
+        run: |
+          # Each evaluation_claim term starts proposed with no issuer, the guide
+          # names every term and value, and the reference derivations (the
+          # payment-scope/v1 evaluator, re-derivation, the three-valued decision,
+          # check order, vacuity, signer distinctness, lifecycle binding with
+          # three rule-deletion mutants, and the time bounds) agree with every
+          # case. Offline.
+          python3 scripts/test_evaluation_claim.py
 
       - name: Hold the validator to reading every file in crosswalk/
         run: |
@@ -195,7 +254,7 @@ jobs:
           #
           # Exit 2 means the rule list did not load, which is a failure: a guard
           # that could not read its rules has verified nothing.
-          python3 scripts/forbidden-word-scan.py
+          python3 ../../scripts/forbidden-word-scan.py
           status=$?
           if [ "$status" -eq 1 ]; then
             echo "::error::A tracked file contains a forbidden string. Product names and drafting notes belong in the private research tree."
@@ -235,7 +294,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install the pinned release tools
-        run: python -m pip install --require-hashes -r requirements-release.lock
+        run: sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" python -m pip install --require-hashes -r requirements-release.lock
       - name: Build and check the exact wheel and source distribution
         env:
           PYTHONHASHSEED: '0'
@@ -254,7 +313,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/package-consumer"
-          "$RUNNER_TEMP/package-consumer/bin/python" -m pip install dist/*.whl PyYAML==6.0.3 --report wheel-install.json
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" "$RUNNER_TEMP/package-consumer/bin/python" -m pip install dist/*.whl PyYAML==6.0.3 --report wheel-install.json
           "$RUNNER_TEMP/package-consumer/bin/python" -m pip check
           mkdir "$RUNNER_TEMP/package-consumer-cwd" "$RUNNER_TEMP/package-source"
           cd "$RUNNER_TEMP/package-consumer-cwd"
@@ -262,7 +321,7 @@ jobs:
           cd "$GITHUB_WORKSPACE/packages/vocabulary"
           tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/package-source"
           python -m build --no-isolation --wheel --outdir rebuilt "$RUNNER_TEMP/package-source/"*
-          "$RUNNER_TEMP/package-consumer/bin/python" -m pip install --no-deps --force-reinstall rebuilt/*.whl --report sdist-install.json
+          sh "$GITHUB_WORKSPACE/scripts/fetch-retry.sh" "$RUNNER_TEMP/package-consumer/bin/python" -m pip install --no-deps --force-reinstall rebuilt/*.whl --report sdist-install.json
           cd "$RUNNER_TEMP/package-consumer-cwd"
           "$RUNNER_TEMP/package-consumer/bin/python" "$GITHUB_WORKSPACE/packages/vocabulary/scripts/check-installed.py" > "$GITHUB_WORKSPACE/packages/vocabulary/sdist-consumer.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -307,11 +366,14 @@ jobs:
       - name: Lint the commit messages this event introduces
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          # A merge group anchors on the branch it lands on: the queue can land
+          # every entry under a green head, so each of their commits is linted.
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref || github.event.merge_group.base_ref }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           zero=0000000000000000000000000000000000000000
+          PR_BASE_REF="${PR_BASE_REF#refs/heads/}"
           # A pull request's base sha can be older than its target's tip, and
           # HEAD merges into the current tip, so anchor on the current tip when
           # the target branch can be read: only the pull request's own commits.
@@ -331,66 +393,3 @@ jobs:
           fi
           echo "linting $range"
           .githooks/commit-msg --check-range "$range"
-
-  identity-push-range:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      # The whole history: the range below reaches back past the pushed tip,
-      # and a shallow clone would turn "could not compute the range" into a
-      # pass. The scanner exits 2, not 0, when that happens, and a
-      # complete clone is the cheaper way to never ask.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      # The scanner carries one permit: the owner handle passes where a slash
-      # and one of this family's repository names follow it, because a clone URL
-      # cannot avoid naming its owner. A permit on a refusal can only ever
-      # loosen, and a loosening nobody notices looks exactly like the control
-      # working, so the shapes it must still refuse are asserted here and
-      # outnumber the ones it allows.
-      - name: the owner permit allows a repository path and nothing else
-        run: python3 scripts/pre-push-identity-scan-test.py
-      - name: every commit in the push range is free of private paths, dossier names and product names
-        env:
-          PUSH_BEFORE: ${{ github.event.before }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -uo pipefail
-          # Which commits a push carries has four arms and one trap, so it is
-          # decided by a script with a selftest, never by a fragment here.
-          #
-          # The arm that was wrong: a branch creation reports the all-zero
-          # before-sha, and the fallback for it read the last fifty commits of
-          # HEAD. On a branch cut from the default branch that is mostly the
-          # default branch's own history, so every new branch was scanned
-          # against commits it did not introduce and refused for a defect only
-          # a rewrite of published history can clear.
-          #
-          # The trap: a range resolving to no commits makes the scanner print
-          # "0 commit(s) scanned, clean" and exit 0, so a mis-resolved range
-          # does not fail -- it passes, having read nothing. The resolver never
-          # returns an empty range, and falls back to a bound that is a bound
-          # and not a pass.
-          if ! python3 scripts/push-scan-range.py --selftest; then
-            echo "::error::The push-range resolver failed its own selftest; nothing was verified."
-            exit 1
-          fi
-          mapfile -t scan_args < <(python3 scripts/push-scan-range.py --why)
-          if [ "${#scan_args[@]}" -eq 0 ]; then
-            echo "::error::The push range could not be resolved; nothing was verified."
-            exit 1
-          fi
-          echo "scanning with: ${scan_args[*]}"
-          python3 scripts/pre-push-identity-scan.py "${scan_args[@]}"
-          status=$?
-          if [ "$status" -eq 1 ]; then
-            echo "::error::A commit in this range carries a private path, a dossier name or a product name. The tip may be clean; the history is not. Rewrite the commits."
-            exit 1
-          elif [ "$status" -ne 0 ]; then
-            echo "::error::The history scan could not run (exit $status); nothing was verified."
-            exit 1
-          fi

@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"math"
 	"sort"
 	"time"
 
@@ -56,10 +57,17 @@ type arTreeHead struct {
 	height    uint64
 }
 
-// arRootResult is the delegation root's result (R13 to R15).
+// arRootResult is the delegation root's result (R13 to R15, R25 to R28). A key
+// set records the key the chain verifier held, the curve its JWK "crv" names as
+// Algorithm (never "alg", a JOSE identifier or a composed name) and, for a set
+// of one key, its RFC 7638 thumbprint; it names no party, so Binding is
+// not-established for every key set. A set naming no single curve of
+// arJWKAlgorithms is unreadable (R26 to R28).
 type arRootResult struct {
-	Result    string `json:"result"`
-	Algorithm string `json:"algorithm,omitempty"`
+	Result        string `json:"result"`
+	Algorithm     string `json:"algorithm,omitempty"`
+	KeyThumbprint string `json:"keyThumbprint,omitempty"`
+	Binding       string `json:"binding,omitempty"`
 }
 
 var arNotEstablished = arRootResult{Result: "not-established"}
@@ -382,7 +390,7 @@ func arInclusionRoot(leaf []byte, leafIndex, treeSize uint64, path [][]byte) []b
 // opentimestamps anchor its block height with ots set; "" when it does not validate.
 func arAnchorTime(anchor map[string]any, digest []byte, heads []arTreeHead) (string, uint64, bool) {
 	text, _ := anchor["proof"].(string)
-	proof, err := base64.StdEncoding.DecodeString(text)
+	proof, err := decodeCanonical(base64.StdEncoding, text)
 	if err != nil {
 		return "", 0, false
 	}
@@ -431,33 +439,41 @@ var arJWKAlgorithms = map[[2]string]string{
 	{"EC", "P-256"}: "P-256", {"EC", "P-384"}: "P-384", {"EC", "P-521"}: "P-521",
 }
 
-func arJWKAlgorithm(material []byte) (string, error) {
+func arJWKRoot(material []byte) (arRootResult, error) {
 	var set struct {
-		Keys []struct {
-			Kty string `json:"kty"`
-			Crv string `json:"crv"`
-		} `json:"keys"`
+		Keys []map[string]any `json:"keys"`
 	}
-	if err := json.Unmarshal(material, &set); err != nil {
-		return "", err
+	if err := strictUnmarshal(material, &set); err != nil {
+		return arRootResult{}, err
 	}
 	algorithm := ""
 	for _, k := range set.Keys {
-		a, ok := arJWKAlgorithms[[2]string{k.Kty, k.Crv}]
+		kty, _ := k["kty"].(string)
+		crv, _ := k["crv"].(string)
+		a, ok := arJWKAlgorithms[[2]string{kty, crv}]
 		if !ok || (algorithm != "" && a != algorithm) {
-			return "", errProof
+			return arRootResult{}, errProof
 		}
 		algorithm = a
 	}
 	if algorithm == "" {
-		return "", errProof
+		return arRootResult{}, errProof
 	}
-	return algorithm, nil
+	root := arRootResult{Result: "established", Algorithm: algorithm, Binding: "not-established"}
+	if len(set.Keys) == 1 {
+		thumbprint, err := arJWKThumbprint(set.Keys[0])
+		if err != nil {
+			return arRootResult{}, err
+		}
+		root.KeyThumbprint = thumbprint
+	}
+	return root, nil
 }
 
 // arDelegationRoot establishes the root from a delegation-root element whose
 // digest equals delegation.rootDigest (R13); none leaves it not established,
-// never a pass (R14); an unequal digest makes the entry malformed (R15).
+// never a pass (R14); an unequal digest makes the entry malformed (R15). A key
+// set names no party, so the key's binding to one stays not established (R25).
 func arDelegationRoot(r *arRetained) error {
 	data, _ := r.entry["validationData"].([]any)
 	var elements []map[string]any
@@ -473,7 +489,7 @@ func arDelegationRoot(r *arRetained) error {
 		return nil
 	}
 	text, _ := elements[0]["value"].(string)
-	material, err := base64.StdEncoding.DecodeString(text)
+	material, err := decodeCanonical(base64.StdEncoding, text)
 	if err != nil {
 		return arRefuse("entry-delegation-root-unreadable")
 	}
@@ -481,11 +497,11 @@ func arDelegationRoot(r *arRetained) error {
 	if hex.EncodeToString(sum[:]) != r.rootDigest {
 		return arRefuse("entry-delegation-root-mismatch")
 	}
-	algorithm, err := arJWKAlgorithm(material)
+	root, err := arJWKRoot(material)
 	if err != nil {
 		return arRefuse("entry-delegation-root-unreadable")
 	}
-	r.root = arRootResult{Result: "established", Algorithm: algorithm}
+	r.root = root
 	return nil
 }
 
@@ -494,7 +510,7 @@ func arRetentionShape(entry map[string]any) error {
 	_, receivedOK := entry["received"].(bool)
 	within, withinOK := arMaxAge(entry["anchorWithin"])
 	anchors, anchorsOK := entry["anchors"].([]any)
-	if !digestOK || !receivedOK || !withinOK || within < 0 || !anchorsOK {
+	if !digestOK || !receivedOK || !withinOK || within < 0 || within >= 1<<53 || !anchorsOK {
 		return arRefuse("entry-shape-malformed")
 	}
 	for _, item := range anchors {
@@ -569,8 +585,13 @@ func arDatingRules() []arDatingRule {
 			if r.receivedAt != nil {
 				start = *r.receivedAt
 			}
+			// Sub saturates, and an anchorWithin no Duration can hold is a bound
+			// no retention time exceeds, so neither side wraps.
 			within, _ := arMaxAge(r.entry["anchorWithin"])
-			if r.retention.After(start.Add(time.Duration(within)*time.Second + r.tolerance())) {
+			if within > (math.MaxInt64-int64(r.tolerance()))/int64(time.Second) {
+				return nil
+			}
+			if r.retention.Sub(start) > time.Duration(within)*time.Second+r.tolerance() {
 				return arRefuse("entry-anchor-late")
 			}
 			return nil
@@ -702,6 +723,9 @@ func arDate(envelope any, entryRaw any, issuedAt, rootDigest string, heads []arT
 // arUnwrapRetained returns the envelope bytes and the parsed bundle of a
 // retained member's file.
 func arUnwrapRetained(raw []byte) ([]byte, map[string]any, error) {
+	if err := refuseRepeatedMembers(raw); err != nil {
+		return nil, nil, err
+	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
 	var bundle map[string]any
@@ -717,7 +741,7 @@ func arUnwrapRetained(raw []byte) ([]byte, map[string]any, error) {
 
 // arVerifyRetained judges a retained record: the envelope's verdict and the
 // dating result. disabled names one record rule or one dating rule to skip.
-func arVerifyRetained(raw []byte, predicateType, observerKey string, heads []arTreeHead, disabled string) (arReport, arDating) {
+func arVerifyRetained(raw []byte, predicateType, observerKey, text string, heads []arTreeHead, disabled string) (arReport, arDating) {
 	unreadable := arDating{Entry: "malformed", Codes: []string{"retained-unreadable"}, DelegationRoot: arNotEstablished}
 	envelope, bundle, err := arUnwrapRetained(raw)
 	if err != nil {
@@ -728,30 +752,42 @@ func arVerifyRetained(raw []byte, predicateType, observerKey string, heads []arT
 	if !hasEnvelope || !hasRetention {
 		return arReport{verdict: "malformed", code: "retained-unreadable"}, unreadable
 	}
-	report := arVerify(envelope, predicateType, observerKey, disabled)
-	var parsed struct {
-		Payload string `json:"payload"`
+	report := arVerify(envelope, predicateType, observerKey, text, disabled)
+	issuedAt, rootDigest, readable := arDatingInputs(bundle["envelope"])
+	if !readable {
+		return report, arDating{Entry: arUnreadableRecordEntry[text], Codes: []string{"entry-record-unreadable"},
+			DelegationRoot: arNotEstablished}
 	}
-	if json.Unmarshal(envelope, &parsed) != nil {
-		return report, arDating{Entry: "malformed", Codes: []string{"entry-record-unreadable"}, DelegationRoot: arNotEstablished}
+	return report, arDate(bundle["envelope"], bundle["retention"], issuedAt, rootDigest, heads, disabled)
+}
+
+// arDatingInputs is what the dating check reads from the record: issuedAt, and
+// delegation.rootDigest where it carries one. The last result is false when the
+// record cannot be read: the envelope has another payloadType, its payload does
+// not parse under the JSON profile, or its predicate carries no issuedAt that is
+// an RFC 3339 date-time. A record malformed for any other reason still gives both.
+func arDatingInputs(raw any) (issuedAt, rootDigest string, readable bool) {
+	envelope, _ := raw.(map[string]any)
+	encoded, isText := envelope["payload"].(string)
+	if !isText || envelope["payloadType"] != arPayloadType {
+		return "", "", false
 	}
-	payload, err := base64.StdEncoding.DecodeString(parsed.Payload)
+	payload, err := decodeCanonical(base64.StdEncoding, encoded)
 	if err != nil {
-		return report, arDating{Entry: "malformed", Codes: []string{"entry-record-unreadable"}, DelegationRoot: arNotEstablished}
+		return "", "", false
 	}
-	var statement struct {
-		Predicate struct {
-			IssuedAt   string `json:"issuedAt"`
-			Delegation struct {
-				RootDigest string `json:"rootDigest"`
-			} `json:"delegation"`
-		} `json:"predicate"`
+	_, statement, err := arParse(payload)
+	if err != nil {
+		return "", "", false
 	}
-	if json.Unmarshal(payload, &statement) != nil {
-		return report, arDating{Entry: "malformed", Codes: []string{"entry-record-unreadable"}, DelegationRoot: arNotEstablished}
+	pred, _ := statement["predicate"].(map[string]any)
+	issuedAt, _ = pred["issuedAt"].(string)
+	if _, err := arInstant(issuedAt); err != nil {
+		return "", "", false
 	}
-	return report, arDate(bundle["envelope"], bundle["retention"], statement.Predicate.IssuedAt,
-		statement.Predicate.Delegation.RootDigest, heads, disabled)
+	delegation, _ := pred["delegation"].(map[string]any)
+	rootDigest, _ = delegation["rootDigest"].(string)
+	return issuedAt, rootDigest, true
 }
 
 // arDatingRuleNames lists every dating rule a sweep may disable.

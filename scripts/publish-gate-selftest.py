@@ -38,12 +38,28 @@ class Mutations(unittest.TestCase):
     def test_clean_tree_passes(self) -> None:
         self.assertEqual(gate.check_all(gate.WORKFLOWS), [])
 
-    def test_manual_trigger_on_release_refused(self) -> None:
+    def test_step_name_naming_a_publish_command_passes(self) -> None:
+        body = (
+            "name: x\non: push\njobs:\n  a:\n    name: what npm publish would upload\n"
+            "    runs-on: ubuntu-latest\n    steps:\n"
+            "      - name: The package cargo publish would upload builds\n"
+            "        run: cargo package --locked\n"
+        )
+        self.assertEqual(self.add_workflow("x.yml", body), [])
+
+    def test_publish_command_under_a_plain_step_name_refused(self) -> None:
+        body = (
+            "name: x\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n"
+            "    steps:\n      - name: package\n        run: cargo publish --locked\n"
+        )
+        self.assertTrue(self.add_workflow("x.yml", body))
+
+    def test_scheduled_trigger_on_release_refused(self) -> None:
         self.assertTrue(
             self.mutate(
                 "release.yml",
                 "  release:\n    types: [published]\n",
-                "  release:\n    types: [published]\n  workflow_dispatch:\n",
+                "  release:\n    types: [published]\n  schedule:\n    - cron: '0 0 * * *'\n",
             )
         )
 
@@ -66,9 +82,18 @@ class Mutations(unittest.TestCase):
             )
         )
 
-    def test_hf_workflow_gaining_a_publish_job_refused(self) -> None:
+    def test_ci_gaining_a_release_trigger_refused(self) -> None:
         self.assertTrue(
-            self.mutate("publish-hf-dataset.yml", "\non:\n", "\non:\n  workflow_dispatch:\n")
+            self.mutate("ci.yml", "\non:\n", "\non:\n  release:\n    types: [published]\n")
+        )
+
+    def test_hf_job_gaining_a_secret_refused(self) -> None:
+        self.assertTrue(
+            self.mutate(
+                "ci.yml",
+                "  publish_hf_dataset:\n",
+                "  publish_hf_dataset:\n    environment: public-release\n",
+            )
         )
 
     def test_hf_token_in_another_workflow_refused(self) -> None:
@@ -136,6 +161,61 @@ class Mutations(unittest.TestCase):
             "    environment: public-release\n    steps:\n      - run: echo hi\n"
         )
         self.assertTrue(self.add_workflow("x.yml", body))
+
+    def test_conformance_execute_job_gaining_the_oidc_grant_refused(self) -> None:
+        self.assertTrue(
+            self.mutate(
+                "conformance.yml",
+                "      contents: read\n    outputs:\n      artifact-id:",
+                "      contents: read\n      id-token: write\n    outputs:\n      artifact-id:",
+            )
+        )
+
+    def test_conformance_sign_job_gaining_an_environment_refused(self) -> None:
+        self.assertTrue(
+            self.mutate(
+                "conformance.yml",
+                "  sign:\n    needs: execute\n",
+                "  sign:\n    needs: execute\n    environment: github-pages\n",
+            )
+        )
+
+    def test_conformance_sign_job_gaining_a_registry_upload_refused(self) -> None:
+        self.assertTrue(
+            self.mutate(
+                "conformance.yml",
+                "      - name: publish the receipt\n",
+                "      - run: twine upload dist/*\n      - name: publish the receipt\n",
+            )
+        )
+
+    def test_conformance_sign_job_gaining_a_named_secret_refused(self) -> None:
+        self.assertTrue(
+            self.mutate(
+                "conformance.yml",
+                "          GH_TOKEN: ${{ github.token }}\n          ARTIFACT_ID",
+                "          GH_TOKEN: ${{ secrets.PAT }}\n          ARTIFACT_ID",
+            )
+        )
+
+    def test_conformance_gaining_a_trigger_refused(self) -> None:
+        self.assertTrue(
+            self.mutate(
+                "conformance.yml",
+                "on:\n  workflow_call:\n",
+                "on:\n  push:\n  workflow_call:\n",
+            )
+        )
+
+    def test_conformance_gaining_another_oidc_job_refused(self) -> None:
+        self.assertTrue(
+            self.mutate(
+                "conformance.yml",
+                "permissions: {}\n\njobs:\n",
+                "permissions: {}\n\njobs:\n  extra:\n    runs-on: ubuntu-24.04\n"
+                "    permissions:\n      id-token: write\n    steps:\n      - run: echo hi\n",
+            )
+        )
 
 
 if __name__ == "__main__":

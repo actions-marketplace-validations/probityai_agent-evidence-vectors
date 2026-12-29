@@ -25,7 +25,7 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -48,7 +48,7 @@
       "sha256": "152ce5a60d948a82c63f5e5bea120e7dfa8a8154f94cf5e40f0192ed07956f9e"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -78,22 +78,32 @@
           "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
         },
         "corpus-digest": "unchanged",
-        "pins-moved": [
-          "corpora/vectors-anchor-stream/MANIFEST.json"
-        ],
+        "pins-moved": [],
         "swapped": {
           "exit-code": 1,
-          "sha256": "90f2f575fc934eb29fd350c5d6d4077562e3391114fb81078a5040c5f5ed9a69"
+          "sha256": "945b7cfc6fce568cf5749d13755b0672527fad059c23c3fb50aebe54d61b8252"
         },
         "swapped-in": "61f2589c58142e25c952d4e988baeb090715a2429df7484979842fae7b51b60a",
-        "test": "swap-and-re-pin"
+        "test": "swap-and-re-pin",
+        "traced-to": [
+          "v0e6e29013cfcb97c",
+          "v0ef2243ce9ba64f6",
+          "v27ec0ed3abec3bed",
+          "v4598881bb94db9a9",
+          "v570c22575790427c",
+          "v8cfc723dce226033",
+          "vbf8a4048eba3d662",
+          "vcec4ba461275d0b4",
+          "vf4bccf922ed33749",
+          "vf8ef32f6294cea06"
+        ]
       },
       "path": "corpora/vectors-anchor-stream/baseline/ANCHORS.jsonl",
       "serialization": "bytes",
       "sha256": "d0a5857384624babbbac8d2d2b08fc6f35d61a0fd0d46b0471f163e0475e7c97"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -116,7 +126,7 @@
       "sha256": "4b19ce1f95f4a5e019af9c31da1e6dab3b4f60d4fb742307455dfd4ceff94ee1"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -139,7 +149,7 @@
       "sha256": "26b8bcdb90f9cdec1a6bfa9e9be02288ba028e1c41c5d84b2e637b7639fb9b8e"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -164,21 +174,20 @@
       "sha256": "7c6a3023efe4271a91aecf0bbfffddadddab2688ea27e26d407c8d480ccaa165"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
           "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
         },
-        "corpus-digest": "recomputed",
-        "pins-moved": [
-          "corpora/vectors-anchor-stream/MANIFEST.json",
-          "corpora/vectors-anchor-stream/streams/v30bb2edf2b9f23ba.jsonl",
-          "corpora/vectors-anchor-stream/streams/vba949c40114507b1.jsonl"
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
         ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "f2f6e319d4f115e0eb24e9f582cabf670ae12664a3ff4904a9ec8886a855ae72"
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
         },
         "swapped-in": "44a87fac7493ff1112d076d1dff1d99f28100e8dd67f864f142d39893a4ee166",
         "test": "swap-and-re-pin"
@@ -188,49 +197,20 @@
       "sha256": "796e43037b5a5fc3c9c021722d3ea0cc0ca9d84de36ad48906f883fa5d59615a"
     },
     {
-      "consumed": "consumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
           "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
         },
-        "corpus-digest": "recomputed",
-        "pins-moved": [
-          "corpora/vectors-anchor-stream/MANIFEST.json",
-          "corpora/vectors-anchor-stream/baseline/ANCHORS.jsonl",
-          "corpora/vectors-anchor-stream/baseline/external-unterminated-final-line/terminated.jsonl",
-          "corpora/vectors-anchor-stream/streams/v0e6e29013cfcb97c.jsonl",
-          "corpora/vectors-anchor-stream/streams/v0e89189941e44d8e.jsonl",
-          "corpora/vectors-anchor-stream/streams/v0ef2243ce9ba64f6.jsonl",
-          "corpora/vectors-anchor-stream/streams/v1247b05a03902477.jsonl",
-          "corpora/vectors-anchor-stream/streams/v1b748575d8a7ee95.jsonl",
-          "corpora/vectors-anchor-stream/streams/v25a148d9df730b88.jsonl",
-          "corpora/vectors-anchor-stream/streams/v27ec0ed3abec3bed.jsonl",
-          "corpora/vectors-anchor-stream/streams/v3c142a4f8828f505.jsonl",
-          "corpora/vectors-anchor-stream/streams/v3e2e8c8036db8c91.jsonl",
-          "corpora/vectors-anchor-stream/streams/v415ba6da9df54f96.jsonl",
-          "corpora/vectors-anchor-stream/streams/v4598881bb94db9a9.jsonl",
-          "corpora/vectors-anchor-stream/streams/v4f206ff8ed18be87.jsonl",
-          "corpora/vectors-anchor-stream/streams/v570c22575790427c.jsonl",
-          "corpora/vectors-anchor-stream/streams/v7199fe21ece3c6b2.jsonl",
-          "corpora/vectors-anchor-stream/streams/v8c0edba09c428917.jsonl",
-          "corpora/vectors-anchor-stream/streams/v8cfc723dce226033.jsonl",
-          "corpora/vectors-anchor-stream/streams/vb519de5288c2a572.jsonl",
-          "corpora/vectors-anchor-stream/streams/vbc642e97495a754d.jsonl",
-          "corpora/vectors-anchor-stream/streams/vbf8a4048eba3d662.jsonl",
-          "corpora/vectors-anchor-stream/streams/vca6a55637cd0742d.jsonl",
-          "corpora/vectors-anchor-stream/streams/vcec4ba461275d0b4.jsonl",
-          "corpora/vectors-anchor-stream/streams/vd6eecc03efb27ebd.jsonl",
-          "corpora/vectors-anchor-stream/streams/ve28432cb7adcdc6b.jsonl",
-          "corpora/vectors-anchor-stream/streams/vf4bccf922ed33749.jsonl",
-          "corpora/vectors-anchor-stream/streams/vf8ef32f6294cea06.jsonl",
-          "corpora/vectors-anchor-stream/streams/vf9c8df1aeafd69f7.jsonl",
-          "corpora/vectors-anchor-stream/streams/vfc54e61742cea5f5.jsonl",
-          "corpora/vectors-anchor-stream/streams/vfccf46c02cc12618.jsonl"
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
         ],
         "swapped": {
-          "exit-code": 1,
-          "sha256": "26f03968929118c481357c1394cbe8ba4ce2580a6e1674af1234e4049ae4292f"
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
         },
         "swapped-in": "c09ff2f22c87cb41f9c85acf0227db2f51516d60778105fc6f0e8ab8f2773f46",
         "test": "swap-and-re-pin"
@@ -240,7 +220,7 @@
       "sha256": "3a0afe1347a9099b51b681b93986120c0aac7302e2440733860de677154968ab"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -260,10 +240,33 @@
       },
       "path": "corpora/vectors-anchor-stream/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "c4180fe93a4276d491b29df868afa92be56e895d16bbbceacc13bbc1ae912fea"
+      "sha256": "5b509dfc5aea012dfba9a0f31348084a50e304874a86026c7f59243e5cf643c3"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
+        },
+        "swapped-in": "b3768a12de605bf43b877954674c4fec498ade74499296edbc2d9fd8c97d4a13",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-anchor-stream/reason-map/aos-anchors-verify-v0.12.json",
+      "serialization": "bytes",
+      "sha256": "fa9009b8086f1fad1453fed10d9cb052f490d786b9fd5abe74a5003337991a13"
+    },
+    {
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -286,7 +289,30 @@
       "sha256": "88d5274ecf0ee1fb639e511c0718668157960ea3697ddf4e97602c99c8990c19"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
+        },
+        "swapped-in": "60787bc07c8756c8a3a7f2524038bafe7f7744efe8b180d97c404473c490fb20",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-anchor-stream/recordings/INDEX.md",
+      "serialization": "bytes",
+      "sha256": "516c622515aac312a0209aec4639bd90413041e51893a4aec17f303b0caaee7b"
+    },
+    {
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -309,7 +335,53 @@
       "sha256": "e42aac892f92380acf3040c9e735a0cc45950d043d5bcb41e455ddcccd923a28"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
+        },
+        "swapped-in": "36abc36030664de9d26f091658751e489f33c48272aff2c044627b4ed2929a9c",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-anchor-stream/recordings/anchors-verify-v0.12.json",
+      "serialization": "bytes",
+      "sha256": "55a1855f669195a312964a0d3a70a65705cff890069b3eeb77071f69210a6072"
+    },
+    {
+      "consumed": "no-observed-effect",
+      "evidence": {
+        "baseline": {
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
+        },
+        "corpus-digest": "unchanged",
+        "pins-moved": [],
+        "refused-by": [
+          "W3C-I-002"
+        ],
+        "swapped": {
+          "exit-code": 0,
+          "sha256": "c70e94353dedd367a72a0343612a9930332dc0d3fac6b77e3f9a0d78659aaf91"
+        },
+        "swapped-in": "707779456508301e732c59764f171c2082d5c06aa32abe6e71c9c6cdde6287ab",
+        "test": "swap-and-re-pin"
+      },
+      "path": "corpora/vectors-anchor-stream/recordings/anchors-verify-v0.12.observations.json",
+      "serialization": "bytes",
+      "sha256": "58cab19ba0c7f954beebfcd444443d66ef23ef9354aee30c1ab9dc33677fd188"
+    },
+    {
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -329,10 +401,10 @@
       },
       "path": "corpora/vectors-anchor-stream/run_verifier.py",
       "serialization": "bytes",
-      "sha256": "4d39790185cf20d10a163d35479ac44c8b65b44fabe3cf5d2b5a4de48bbb2449"
+      "sha256": "f10115278e17771180112050f84925656c57b3dd96eda3dd7cbf083ef9142f60"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
@@ -401,12 +473,12 @@
       {
         "path": "go.mod",
         "serialization": "bytes",
-        "sha256": "c9f5a67159789ead4e2879e86805505c6ba22150b04bef360e6b3333125fb1c2"
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
       },
       {
         "path": "go.work",
         "serialization": "bytes",
-        "sha256": "61a9b151174d1aca21dd4b851b7d9a88784c4e6674ba4550a01a36a22f165e47"
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
       }
     ],
     "helpers": [],
@@ -415,22 +487,348 @@
     "revision": {
       "kind": "source-listing",
       "paths": [
-        "aee",
-        "cmd/aee-verify",
-        "corpusreaders",
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/ae128frame.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/attestationenvelope.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/definitiondigest.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
+        "corpusreaders/destexchange.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gatewayrevocationreplay.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/holderbound.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identityassurance.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/paymentchainjoin.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/routeshard.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/strictrecord.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "fa0751e529d000d5fb3b3cde26f849fe1e6b5c6e28b0ed4aab55c25e79e5f5c7"
+      "sha256": "5cfb43f03da597eb234f390dbc5010c485bd0d878b8465fd70d22f3db8d964b8"
     },
     "runtime": {
       "name": "go",
       "version": "1.26"
     },
     "shared-verification-code": [
-      "aee",
-      "cmd/aee-verify",
-      "corpusreaders",
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/ae128frame.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/attestationenvelope.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/definitiondigest.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
+      "corpusreaders/destexchange.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gatewayrevocationreplay.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/holderbound.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identityassurance.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/paymentchainjoin.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/routeshard.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/strictrecord.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
       "go.mod"
     ]
   },
@@ -710,7 +1108,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "af5229a0db0baa8a821f57c471cf213e10fb1013562fc0aff2873bcf0785de13"
+    "sha256": "cf23a9addb98b565da520db9cde7f22c24368fb5dac55a2a7c403af6e78031a2"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -756,7 +1154,7 @@
       "vffcb99f9cab7c8a9"
     ],
     "path": "corpora/vectors-anchor-stream/MANIFEST.json",
-    "sha256": "75bd1b3cc2f85abacdc003e15fa7b91c989c0e656a732655267d1cab9959127f"
+    "sha256": "4f03438662732874c485da60e159e6375132da635ab66fb32e99bfb3d2a0b631"
   },
   "members": [
     {

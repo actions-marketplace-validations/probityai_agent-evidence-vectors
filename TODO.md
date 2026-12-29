@@ -3,10 +3,6 @@
 Open work for the conformance-vector suite and reference verifier of the in-toto
 Adversarial Execution Evidence (AEE) predicate. Contributions welcome.
 
-> **Session code-health audit 2026-07-24:** `go build ./...` + `go vet ./...` + `mypy` all
-> **CLEAN** — no findings for this repo. Combined cross-repo report:
-> an internal audit report.
-
 ## Status: v0.7 review (in-toto/attestation#570)
 
 The reviewer's independent from-spec checker went 138/138 on the earlier corner-case
@@ -457,7 +453,7 @@ under suiteRevision 17.
   emission, or close a collection loop after one member. A rule that lives in a constant (a
   bound, a depth cap, a media type), in the ORDER
   of two checks, or in a data table is not a site, so it appears in no class -- not even as a
-  gap. 928 sites is the size of what can be asked, never the size of the rail. File:
+  gap. 1116 sites is the size of what can be asked, never the size of the rail. File:
   `cmd/mutgen/mutate.go`. PARTIAL: the quantifier case, which was the largest named hole in
   this row, is now expressible -- `LOOP_FIRST` turns "for every member, P" into "for one
   member, P" and found 31 universals this corpus does not force as universals. The constant,

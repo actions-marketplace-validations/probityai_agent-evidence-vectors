@@ -22,7 +22,7 @@ This profile fixes the protected header, the subject
 binding, the leaf definition and the consumer obligations for one payload type, an in-toto
 Statement whose predicate type is the adversarial execution evidence predicate.
 
-The corpus in `vectors-scitt-cose/` carries 27 members, 6 accept, 17 reject and 4
+The corpus in `vectors-scitt-cose/` carries 28 members, 7 accept, 17 reject and 4
 indeterminate, and each one cites the section below that decides it. Every requirement below therefore has a
 vector, meaning a frozen input plus the verdict a conforming verifier owes it, and a reader
 who disagrees with a requirement can run its vector against their own implementation and
@@ -222,8 +222,14 @@ cannot evaluate is a refusal rather than a skip.
    claims. Recompute the subject claim from the payload's subject digest and compare it.
    Compare the issuer claim against the identity bound to the key that verified in stage
    4.
-6. Evaluate exp and nbf where present against the verifier's own clock. A present
-   expiry in the past and a present not-before in the future are each a refusal.
+6. Evaluate exp and nbf where present against the verification time: the verifier's own
+   clock in deployment, and each corpus member's own verificationTime in the corpus.
+   Refuse when the verification time is at or after exp, because RFC 8392 Section 3.1.4
+   gives exp the meaning of RFC 7519 Section 4.1.4, "the expiration time on or after
+   which the JWT MUST NOT be accepted". Refuse when the verification time is before nbf,
+   per RFC 8392 Section 3.1.5 and RFC 7519 Section 4.1.5, "the time before which the JWT
+   MUST NOT be accepted". A verification time equal to exp is a refusal; one equal to
+   nbf is not.
 7. Reconstruct the registered entry by removing label 394, per Section 5.1. For each
    Receipt, confirm the verifiable-data-structure value is 1, read the inclusion proof,
    and refuse when the leaf index is greater than or equal to the tree size. RFC 9942

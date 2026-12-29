@@ -145,6 +145,8 @@ class Controls(unittest.TestCase):
             "_lockfile.py",
             "_native_provider.py",
             "secret-scan.sh",
+            "fetch-tool.py",
+            "_fetch_retry.py",
         ):
             shutil.copyfile(HERE / name, self.root / "scripts" / name)
         shutil.copyfile(HERE.parent / ".gitleaks.toml", self.root / ".gitleaks.toml")
@@ -732,6 +734,36 @@ sys.stdout.buffer.write(pathlib.Path(command[1]).read_bytes())
         self.assertTrue((retained[0] / "completion.json").is_file())
         self.assertTrue((retained[0] / "native.tar.gz").is_file())
 
+    def test_pool_runner_environment_is_the_callers_for_burst_and_disk_floor(self):
+        """The pool never sets burst or the disk floor: the caller's environment decides."""
+        seen: list[dict[str, str]] = []
+        real_child = BRIDGE.child
+
+        def recording_child(command, **kwargs):
+            if kwargs.get("env") is not None and "--keep" in command:
+                seen.append(dict(kwargs["env"]))
+            return real_child(command, **kwargs)
+
+        for caller, expected in (
+            ({}, (None, None)),
+            ({"BOX_RUN_NO_BURST": "1", "BOX_RUN_MIN_FREE_GB": "9"}, ("1", "9")),
+        ):
+            with self.subTest(caller=caller):
+                seen.clear()
+                self.install_transport_fixture()
+                env = {k: v for k, v in self.env.items() if not k.startswith("BOX_RUN_")}
+                env.update(caller)
+                with (
+                    patch.dict(os.environ, env, clear=True),
+                    patch.object(BRIDGE, "child", recording_child),
+                    patch("tempfile.tempdir", self.temp.name),
+                    contextlib.redirect_stdout(io.StringIO()),
+                ):
+                    self.assertEqual(BRIDGE.pool(), 0)
+                self.assertEqual(len(seen), 1)
+                got = (seen[0].get("BOX_RUN_NO_BURST"), seen[0].get("BOX_RUN_MIN_FREE_GB"))
+                self.assertEqual(got, expected)
+
     def test_pool_coordinator_refuses_lost_archive(self):
         self.install_transport_fixture()
         self.executable("ssh", "#!/bin/sh\nexit 7\n")
@@ -1264,6 +1296,9 @@ with (out/'large-native.bin').open('wb') as stream:
         # ambient interpreter would each leave a distinct observable failure.
         self.executable("python3", "#!/bin/sh\nexit 98\n")
         self.executable("uv", "#!/bin/sh\nexit 99\n")
+        # The hook checks pushed workflows with actionlint and aborts when it is not
+        # installed; a runner image does not carry it, so the test supplies a stand-in.
+        self.executable("actionlint", (HERE / "actionlint-stub.sh").read_text())
         env = {**self.env, "TMPDIR": self.temp.name}
         env.pop("AEV_PRE_PUSH_VENUE", None)
         first = self.call("rev-parse", "HEAD")
@@ -1285,6 +1320,17 @@ with (out/'large-native.bin').open('wb') as stream:
         self.assertIn("Remote CI is the proof", clean.stdout)
         self.assertIn("secret", clean.stdout)
         self.assertFalse((self.root / ".build/fixture").exists())
+        # A workflow actionlint rejects refuses the push.
+        workflow = self.root / ".github/workflows/ci.yml"
+        workflow.parent.mkdir(parents=True)
+        workflow.write_text("on: push\n")
+        self.commit()
+        self.executable("actionlint", "#!/bin/sh\necho bad workflow\nexit 1\n")
+        bad_workflow = push(self.call("rev-parse", "HEAD"))
+        self.assertEqual(bad_workflow.returncode, 1, bad_workflow.stderr)
+        self.assertIn("carries a workflow GitHub would refuse to start", bad_workflow.stderr)
+        self.executable("actionlint", (HERE / "actionlint-stub.sh").read_text())
+        self.call("reset", "--hard", "-q", first)
         # A token-shaped value in the pushed range is refused by the same
         # gitleaks command the secret-scan workflow runs.
         token = "Zq8vT3nW9x" + "Lp2Rk7Bf4Ys6Hd1Mc5Ja0E"

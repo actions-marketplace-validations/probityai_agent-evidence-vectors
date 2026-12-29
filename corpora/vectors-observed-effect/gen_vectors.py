@@ -52,8 +52,11 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (  # noqa: E402
 # One preimage, one spelling. release-digests.py reaches the same function.
 from digest import corpus_digest  # noqa: E402
 
+sys.path.insert(0, os.path.join(HERE, os.pardir, os.pardir, "packaging"))
+from agent_evidence_vectors.identifiers import identifier  # noqa: E402
+
 SUITE = "observed-effect-conformance"
-PREDICATE_TYPE = "https://probityai.github.io/agent-evidence-vectors/predicate/v1/observed-effect"
+PREDICATE_TYPE = identifier("agent-evidence-vectors/predicate/v1/observed-effect")
 PREDICATE_SPEC = "spec/predicates/observed-effect.md"
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
 PAYLOAD_TYPE = "application/vnd.in-toto+json"
@@ -2825,6 +2828,12 @@ def emit() -> None:
     }
     manifest["corpusDigest"] = corpus_digest(manifest)
 
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    from comparison_declarations import declared
+    manifest = declared(manifest)
     with open(os.path.join(HERE, "MANIFEST.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2, sort_keys=True)
         fh.write("\n")

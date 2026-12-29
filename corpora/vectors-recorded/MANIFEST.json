@@ -13,14 +13,146 @@
     "anchor-not-after-seen",
     "stated-after-anchor"
   ],
+  "comparisonSurface": {
+    "comparison": [
+      "single-case"
+    ],
+    "fieldScope": "expected",
+    "verdictFields": [
+      "verdict"
+    ]
+  },
   "contract": "vectors-recorded/README.md",
-  "corpusDigest": "55bf18e34d014ac0e0fd355effe06d3712d577072b47c125ca14e1fd33e9cbb9",
+  "corpusDigest": "f40aaf9fc5af6a311fdf1edef57a9a8b6af62b346cec64eaea9dd33d18a42854",
   "counts": {
     "failed": 14,
-    "verified": 6
+    "verified": 10
   },
   "suite": "recorded-set-conformance/v1",
   "vectors": [
+    {
+      "bindings": [],
+      "dir": "sets/horizon-furui-day-2026-11-03/bytes",
+      "expected": {
+        "codes": [],
+        "verdict": "verified"
+      },
+      "file": "sets/horizon-furui-day-2026-11-03/bytes/SHA256SUMS",
+      "id": "v4a572101bd5b373a",
+      "kind": "recorded",
+      "licenceFile": "sets/horizon-furui-day-2026-11-03/LICENSE",
+      "name": "horizon-furui-day-2026-11-03",
+      "source": {
+        "commit": "none: served by the publisher's runner, captured 2026-11-10T17:06Z",
+        "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+        "licence": "MIT, copyright notice in LICENSE beside bytes/",
+        "path": "furui/day/2026-11-03/leaf/0 and leaf/1, with .well-known/furui-check-keys.json",
+        "publishedIn": "https://furui.horizonshield.dev/furui/day/2026-11-03/leaf/0",
+        "repository": "https://github.com/ogasurfproject-jpg/horizon-shield"
+      },
+      "sourceFile": "sets/horizon-furui-day-2026-11-03/SOURCE.json",
+      "sumsSha256": "1365ea75e1f61c33814289c7d7a039340946f8705ba51b9896d7023111b1ce78"
+    },
+    {
+      "bindings": [],
+      "dir": "sets/horizon-seki-day-2026-12-02/bytes",
+      "expected": {
+        "codes": [],
+        "verdict": "verified"
+      },
+      "file": "sets/horizon-seki-day-2026-12-02/bytes/SHA256SUMS",
+      "id": "v57e9c78d92e920d4",
+      "kind": "recorded",
+      "licenceFile": "sets/horizon-seki-day-2026-12-02/LICENSE",
+      "name": "horizon-seki-day-2026-12-02",
+      "source": {
+        "commit": "9c2365912f7ba075e2886c875997f7781525c7c4",
+        "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+        "licence": "MIT, copyright notice in LICENSE beside bytes/",
+        "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-02",
+        "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/857",
+        "repository": "https://github.com/ogasurfproject-jpg/horizon-shield"
+      },
+      "sourceFile": "sets/horizon-seki-day-2026-12-02/SOURCE.json",
+      "sumsSha256": "1308708a251d0872082c69d6cfea5d7560c36e0c74dd1a7299894adf0e4da527"
+    },
+    {
+      "bindings": [
+        {
+          "proof": "ledger_batch_425.json.ots",
+          "subject": "ledger_batch_425.json",
+          "type": "opentimestamps-file-digest"
+        },
+        {
+          "block": {
+            "header": "00604921f853f8a2ebe8ea15f6413bf6a772ee378fcb74b19662010000000000000000003d1abaeba5c6d98b1c5fd11c78332d017e14d4c191607c80c7ecd6752778f00899cc106ba3f001177665b171",
+            "height": 978556,
+            "id": "00000000000000000001d757721003009980e0d935a028e5ba5c5fce361ec80e"
+          },
+          "proof": "ledger_batch_425.json.ots",
+          "subject": "ledger_batch_425.json",
+          "type": "opentimestamps-bitcoin-header"
+        },
+        {
+          "proof": "ledger_batch_428.json.ots",
+          "subject": "ledger_batch_428.json",
+          "type": "opentimestamps-file-digest"
+        },
+        {
+          "block": {
+            "header": "00604921f853f8a2ebe8ea15f6413bf6a772ee378fcb74b19662010000000000000000003d1abaeba5c6d98b1c5fd11c78332d017e14d4c191607c80c7ecd6752778f00899cc106ba3f001177665b171",
+            "height": 978556,
+            "id": "00000000000000000001d757721003009980e0d935a028e5ba5c5fce361ec80e"
+          },
+          "proof": "ledger_batch_428.json.ots",
+          "subject": "ledger_batch_428.json",
+          "type": "opentimestamps-bitcoin-header"
+        }
+      ],
+      "dir": "sets/horizon-seki-day-2026-12-02-ots/bytes",
+      "expected": {
+        "codes": [],
+        "verdict": "verified"
+      },
+      "file": "sets/horizon-seki-day-2026-12-02-ots/bytes/SHA256SUMS",
+      "id": "v739556df0e103a7b",
+      "kind": "recorded",
+      "licenceFile": "sets/horizon-seki-day-2026-12-02-ots/LICENSE",
+      "name": "horizon-seki-day-2026-12-02-ots",
+      "source": {
+        "commit": "7bee2f9fdf6b46ff5daeb31ea6999b367c6f617c",
+        "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+        "licence": "MIT, copyright notice in LICENSE beside bytes/",
+        "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-02-ots",
+        "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/857#issuecomment-7473946589",
+        "repository": "https://github.com/ogasurfproject-jpg/horizon-shield"
+      },
+      "sourceFile": "sets/horizon-seki-day-2026-12-02-ots/SOURCE.json",
+      "sumsSha256": "f92cb294bed4d4efe8f76d248f6b99bebed95af39c193a456169032f4f85da19"
+    },
+    {
+      "bindings": [],
+      "dir": "sets/horizon-seki-day-2026-12-22-coverage/bytes",
+      "expected": {
+        "codes": [],
+        "verdict": "verified"
+      },
+      "file": "sets/horizon-seki-day-2026-12-22-coverage/bytes/SHA256SUMS",
+      "id": "vd6666d723b5ac592",
+      "kind": "recorded",
+      "licenceFile": "sets/horizon-seki-day-2026-12-22-coverage/LICENSE",
+      "name": "horizon-seki-day-2026-12-22-coverage",
+      "source": {
+        "commit": "3914e955d57155557af660f43de404f0007c8da8",
+        "contributor": "Toshikatsu Oga (HORIZON SHIELD, The HORIZONs Co., Ltd., GitHub ogasurfproject-jpg)",
+        "licence": "MIT, copyright notice in LICENSE beside bytes/",
+        "path": "workers/hs-ledger/nenrin/seki-heartbeat/recorded/2026-12-22-coverage",
+        "publishedIn": "https://github.com/probityai/agent-evidence-vectors/issues/995#issuecomment-7979251798",
+        "repository": "https://github.com/ogasurfproject-jpg/horizon-shield"
+      },
+      "sourceFile": "sets/horizon-seki-day-2026-12-22-coverage/SOURCE.json",
+      "sumsSha256": "0a5002b17af794a1cfe511b8dcc51173e26f9c3bc2fc04fc28ad076448444309"
+    },
     {
       "bindings": [
         {
@@ -608,9 +740,10 @@
         {
           "after": "/seen_block/height",
           "block": {
-            "header": "000000200000000000000000000000000000000000000000000000000000000000000000a4f3e730f004264895ad799db18e0dad6e6a674959dda96bf259e9ea66aaa5c87a38d96affff001d00000000",
+            "header": "000000200000000000000000000000000000000000000000000000000000000000000000a4f3e730f004264895ad799db18e0dad6e6a674959dda96bf259e9ea66aaa5c87a38d96affff7f2000000000",
             "height": 900100,
-            "id": "e02c0432ab79000ccbb39053ff5c02b552844615c80bc28c7504fd4ce4fd8061"
+            "id": "673ece5bcdcfb18cea905817db84c10fec8be4cccdcbb47f1bbb6a76c523d8c6",
+            "network": "regtest"
           },
           "proof": "log/checkpoint.stamp.ots",
           "statedTime": "/as_of",
@@ -635,9 +768,10 @@
         {
           "after": "/seen_block/height",
           "block": {
-            "header": "000000200000000000000000000000000000000000000000000000000000000000000000c07b46be035c59657383d22309755533584a37b262dfcf980daea41c0cb794e87a38d96affff001d00000000",
+            "header": "000000200000000000000000000000000000000000000000000000000000000000000000c07b46be035c59657383d22309755533584a37b262dfcf980daea41c0cb794e87a38d96affff7f2000000000",
             "height": 900100,
-            "id": "dfdbd42a6524a58b89b517950033ac15f95c51ad285426ecc9c716e08b92651d"
+            "id": "2d64c38aa76878685a466d77bd2a551b82c8d4992bc64e18448afa9955199906",
+            "network": "regtest"
           },
           "proof": "log/checkpoint.stamp.ots",
           "statedTime": "/as_of",
@@ -664,9 +798,10 @@
         {
           "after": "/seen_block/height",
           "block": {
-            "header": "000000200000000000000000000000000000000000000000000000000000000000000000cadb0e79f078f56eda0781318a603c7fdfde02d9417b40701d40ab14b91fdc4a7a38d96affff001d00000000",
+            "header": "000000200000000000000000000000000000000000000000000000000000000000000000cadb0e79f078f56eda0781318a603c7fdfde02d9417b40701d40ab14b91fdc4a7a38d96affff7f2001000000",
             "height": 900100,
-            "id": "691247c278330bb85c08179b1688a5c54eab8cf7fc5b4668936f5ed46fb0ead2"
+            "id": "0345f78b97b076254180ad65597ec6ce9f2b113e10994694d8c56b9f96159d5d",
+            "network": "regtest"
           },
           "proof": "log/checkpoint.stamp.ots",
           "statedTime": "/as_of",
@@ -693,9 +828,10 @@
         {
           "after": "/seen_block/height",
           "block": {
-            "header": "000000200000000000000000000000000000000000000000000000000000000000000000a4f3e730f004264895ad799db18e0dad6e6a674959dda96bf259e9ea66aaa5c87a38d96affff001d00000000",
+            "header": "000000200000000000000000000000000000000000000000000000000000000000000000a4f3e730f004264895ad799db18e0dad6e6a674959dda96bf259e9ea66aaa5c87a38d96affff7f2000000000",
             "height": 900100,
-            "id": "e02c0432ab79000ccbb39053ff5c02b552844615c80bc28c7504fd4ce4fd8061"
+            "id": "673ece5bcdcfb18cea905817db84c10fec8be4cccdcbb47f1bbb6a76c523d8c6",
+            "network": "regtest"
           },
           "proof": "log/checkpoint.stamp.ots",
           "statedTime": "/as_of",
@@ -722,9 +858,10 @@
         {
           "after": "/seen_block/height",
           "block": {
-            "header": "000000200000000000000000000000000000000000000000000000000000000000000000a4f3e730f004264895ad799db18e0dad6e6a674959dda96bf259e9ea66aaa5c87a38d96affff001d00000000",
+            "header": "000000200000000000000000000000000000000000000000000000000000000000000000a4f3e730f004264895ad799db18e0dad6e6a674959dda96bf259e9ea66aaa5c87a38d96affff7f2000000000",
             "height": 900100,
-            "id": "e02c0432ab79000ccbb39053ff5c02b552844615c80bc28c7504fd4ce4fd8061"
+            "id": "673ece5bcdcfb18cea905817db84c10fec8be4cccdcbb47f1bbb6a76c523d8c6",
+            "network": "regtest"
           },
           "proof": "log/checkpoint.stamp.ots",
           "statedTime": "/as_of",

@@ -53,6 +53,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _fetch_retry  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "release" / "field-readiness.toml"
 API = "https://api.github.com"
@@ -76,7 +79,11 @@ TAG_PATHS = (
     "scripts/action-reference-stage.py",
     "vectors-done-receipt",
     "action-reference-requirements.txt",
+    "packaging",
 )
+# Corpus directories live under corpora/ in a tag cut after the move and at the
+# repository root in an older one. Each is read from where its tag keeps it.
+CORPUS_HOMES = ("corpora", "")
 
 
 class ReadFailed(Exception):
@@ -103,7 +110,7 @@ def fetch(url: str) -> tuple[int, bytes]:
         headers["Accept"] = "application/vnd.github+json"
     request = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with _fetch_retry.urlopen(request, timeout=TIMEOUT) as response:
             return response.status, response.read()
     except urllib.error.HTTPError as error:
         return error.code, error.read()
@@ -174,6 +181,23 @@ def check_corpus_released(
     return Check(
         2, "corpus-released", RED, f"{tag} lists {len(lines)} corpora, not {field['corpus']}"
     ), tag
+
+
+def tag_has(tag: str, path: str) -> bool:
+    """Whether `path` exists in `tag`'s tree."""
+    found = subprocess.run(
+        ["git", "-C", str(ROOT), "cat-file", "-e", f"{tag}:{path}"], capture_output=True
+    )
+    return found.returncode == 0
+
+
+def locate_in_tag(tag: str, name: str) -> str:
+    """The path of corpus directory `name` in `tag`, or `name` when no home holds it."""
+    for home in CORPUS_HOMES:
+        candidate = f"{home}/{name}" if home else name
+        if tag_has(tag, candidate):
+            return candidate
+    return name
 
 
 def extract_tag(tag: str, paths: list[str], dest: Path) -> None:
@@ -257,8 +281,9 @@ def check_verifier_released(
 def tag_tally(tag: str, corpus: str) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp)
-        extract_tag(tag, [corpus, *TAG_PATHS], tree)
-        return run_tally(tree, corpus)
+        where = locate_in_tag(tag, corpus)
+        extract_tag(tag, [where, *(locate_in_tag(tag, path) for path in TAG_PATHS)], tree)
+        return run_tally(tree, where)
 
 
 def outside_run(

@@ -12,6 +12,8 @@ import (
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/probityai/agent-evidence-vectors/internal/identifiers"
 )
 
 func init() { register(selfReportedRecord{}) }
@@ -39,11 +41,11 @@ func (selfReportedRecord) Suite() string { return "self-reported-record-conforma
 
 const (
 	srrStatementType = "https://in-toto.io/Statement/v1"
-	srrPredicateType = "https://probityai.github.io/agent-evidence-vectors/" +
-		"predicate/v1/self-reported-record"
-	srrTurnContext  = "agent-evidence/self-reported-record/v1/turn"
-	srrFieldContext = "agent-evidence/self-reported-record/v1/field"
+	srrTurnContext   = "agent-evidence/self-reported-record/v1/turn"
+	srrFieldContext  = "agent-evidence/self-reported-record/v1/field"
 )
+
+var srrPredicateType = identifiers.Identifier("agent-evidence-vectors/predicate/v1/self-reported-record")
 
 var (
 	srrHex64      = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -116,7 +118,7 @@ type srrExpected struct {
 
 func (s selfReportedRecord) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest srrManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictUnmarshal(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -306,7 +308,7 @@ func srrWellformed(statement map[string]any) bool {
 	if str(statement["_type"]) != srrStatementType {
 		return false
 	}
-	if str(statement["predicateType"]) != srrPredicateType {
+	if identifiers.CanonicalIdentifier(str(statement["predicateType"])) != srrPredicateType {
 		return false
 	}
 	if !srrSubjectWellformed(statement["subject"]) {
@@ -385,6 +387,9 @@ func srrSignatureSpelled(signature string) bool {
 func srrDecode(raw []byte) (any, error) {
 	if !utf8.Valid(raw) {
 		return nil, fmt.Errorf("the member is not valid UTF-8")
+	}
+	if err := refuseRepeatedMembers(raw); err != nil {
+		return nil, err
 	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
@@ -601,7 +606,7 @@ func srrEd25519OK(publicHex string, payload []byte, signatureB64 string) bool {
 	if strings.ContainsAny(signatureB64, "\r\n") {
 		return false
 	}
-	signature, err := base64.StdEncoding.DecodeString(signatureB64)
+	signature, err := decodeCanonical(base64.StdEncoding, signatureB64)
 	if err != nil || len(signature) != ed25519.SignatureSize {
 		return false
 	}

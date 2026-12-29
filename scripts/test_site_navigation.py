@@ -40,44 +40,15 @@ COMPANIONS = (
     "research/independence",
     "research/corpus-measurements",
 )
-PREDICATES = (
-    ("v1", "observed-effect"),
-    ("v1", "uncertain-effect"),
-    ("v1", "decision-client-failure-modes"),
-    ("v1", "refusal-reason-priority"),
-    ("v1", "monitor-coverage"),
-    ("v1", "signature-coverage"),
-    ("v1", "evidence-state"),
-    ("v1", "incident-evidence-cell"),
-    ("v1", "propagation-step"),
-    ("v1", "containment-journal"),
-    ("v1", "blast-radius-receipt"),
-    ("v1", "evaluation-claim"),
-    ("v1", "self-reported-record"),
-    ("v1", "kernel-substrate"),
-    ("v2", "kernel-substrate"),
-    ("v2", "launch-chain"),
-    ("v1", "agent-audit-record"),
-    ("v2", "agent-audit-record"),
-    ("v1", "govops-trace-record"),
-    ("v1", "peer-verification"),
-    ("v1", "incident-action-authorization"),
-    ("v1", "revocation-sweep"),
-    ("v1", "re-enable-decision"),
-    ("v1", "joint-authority"),
-    ("v1", "revocation-boundary"),
-    ("v1", "evidence-scope-disclosure"),
-    ("v1", "launch-chain"),
-    ("v1", "ml-bom"),
-    ("v1", "quotation-fidelity"),
-    ("v1", "scorecard-verdict"),
-    ("v1", "security-verdict"),
-    ("v1", "signed-evidence"),
-    ("v1", "static-scan-verdict"),
-    ("v1", "substrate-integrity"),
-    ("v1", "sut-provenance"),
-    ("v2", "a2a-mesh-scorecard"),
-    ("v2", "mesh-quiescence"),
+REGISTRY_TEXT = (SOURCE_ROOT / "spec/predicates/REGISTRY.md").read_text(encoding="utf-8")
+# Every type this host serves a page for, read from the registry so a new entry
+# cannot leave the expected routes behind it.
+PREDICATES = tuple(
+    re.findall(
+        r"^### `predicate/(v\d+)/([a-z0-9-]+)`",
+        REGISTRY_TEXT[: REGISTRY_TEXT.index("## Types served from another host")],
+        flags=re.MULTILINE,
+    )
 )
 EXPECTED_HTML = (
     {Path(f"{relative}.html") for relative in COMPANIONS}
@@ -100,6 +71,18 @@ EXPECTED_HTML = (
         for suffix in (".html", "/index.html")
     }
 )
+# The index page of each identifier family the site serves besides the predicates.
+FAMILY_INDEXES = {Path(f"{family}/index.html") for family in ("contract", "schema", "evaluator")}
+# Sitemap entries other than the predicate and schema pages: the companions, the start,
+# index, runs, distribution and codes pages, the predicate indexes and the three family indexes.
+SITEMAP_BASE = 24
+
+
+def schema_pages() -> set[Path]:
+    """The pages the schemas in the patched tree are served at, both routings of each."""
+    return {
+        route for _, name, _ in site.schema_documents() for route in site.schema_routes(name)
+    }
 SEGMENT = st.text(alphabet=string.ascii_letters + string.digits + "_-", min_size=1, max_size=12)
 URL_PART = st.text(alphabet=string.ascii_letters + string.digits + "-_%+", max_size=20)
 
@@ -134,6 +117,37 @@ class HtmlView(HTMLParser):
             self.text.append(data)
 
 
+def link_targets(document: Path) -> list[str]:
+    """Return the repository paths a Markdown document links to that exist."""
+    found = []
+    text = document.read_text(encoding="utf-8")
+    for target in re.findall(r"\]\(([^)#?\s]+)(?:[#?][^)]*)?\)", text):
+        if "://" in target or target.startswith("mailto:"):
+            continue
+        parent = SOURCE_ROOT if target.startswith("/") else document.parent
+        resolved = (parent / target.lstrip("/")).resolve()
+        if resolved.exists() and resolved.is_relative_to(SOURCE_ROOT):
+            found.append(resolved.relative_to(SOURCE_ROOT).as_posix())
+    return found
+
+
+def registry_sources() -> tuple[str, ...]:
+    """Return every repository path the rendered predicate pages need.
+
+    The registry and each document it names are rendered, and the build refuses
+    a rendered page whose link target is absent. Deriving the copy list from the
+    registry keeps the fixture in step when an entry gains a document or a link.
+    """
+    registry = SOURCE_ROOT / "spec/predicates/REGISTRY.md"
+    text = registry.read_text(encoding="utf-8")
+    named = re.findall(r"^- (?:Document|Schema): `([^`]+)`", text, flags=re.MULTILINE)
+    paths = [*named, *link_targets(registry)]
+    for relative in named:
+        if relative.endswith(".md"):
+            paths.extend(link_targets(SOURCE_ROOT / relative))
+    return tuple(dict.fromkeys(paths))
+
+
 @pytest.fixture
 def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Build a small complete site source with the real predicate documents."""
@@ -160,19 +174,38 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="ascii")
     for relative in (
+        *registry_sources(),
         "spec/predicates/REGISTRY.md",
         "docs/proposals/audit-record-04-principal.md",
         "spec/predicates/containment-journal.md",
         "spec/predicates/observed-effect.md",
         "corpora/vectors-uncertain-effect/README.md",
+        "corpora/vectors-empty-interval-statement/README.md",
+        "corpora/vectors-key-revocation-list/README.md",
+        "corpora/vectors-model-preservation/README.md",
         "corpora/vectors-decision-client-failure-modes/README.md",
         "corpora/vectors-refusal-reason-priority/README.md",
+        "corpora/vectors-rttp-route-shard/README.md",
+        "corpora/vectors-attestation-envelope/README.md",
+        "corpora/vectors-agent-request-proof/README.md",
+        "corpora/vectors-responsibility-escalation/README.md",
+        "corpora/vectors-htx-cases/README.md",
+        "corpora/vectors-catalog-trust-manifest/README.md",
+        "corpora/vectors-actor-marker-survival/README.md",
+        "corpora/vectors-destination-narrowed-exchange/README.md",
+        "spec/predicates/credential-reachability.md",
+        "corpora/vectors-credential-reachability/README.md",
+        "corpora/vectors-cbor-receipt-chain/README.md",
+        "corpora/vectors-tool-descriptor-digest/README.md",
         "corpora/vectors-monitor-coverage/README.md",
         "corpora/vectors-signature-coverage/README.md",
         "corpora/vectors-evidence-state/README.md",
         "corpora/vectors-incident-evidence-cell/README.md",
         "corpora/vectors-propagation-step/README.md",
+        "corpora/vectors-payment-chain-join/README.md",
         "corpora/vectors-containment-journal/README.md",
+        "corpora/vectors-key-directory-observation/README.md",
+        "corpora/vectors-capability-requirement/README.md",
         "spec/predicates/evaluation-claim.md",
         "spec/self-reported-record/v1.md",
         "spec/predicates/peer-verification.md",
@@ -188,9 +221,13 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "packaging/agent_evidence_vectors/verdict_evidence/README.md",
         "packaging/agent_evidence_vectors/claim_record/README.md",
     ):
+        source = SOURCE_ROOT / relative
         target = tmp_path / relative
+        if source.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((SOURCE_ROOT / relative).read_bytes())
+        target.write_bytes(source.read_bytes())
     monkeypatch.setattr(site, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(site, "CITATION", tmp_path / "CITATION.cff")
     monkeypatch.setattr(site, "CODES_GO", tmp_path / "aee/codes.go")
@@ -338,7 +375,7 @@ class TestSiteNavigation:
         def test_companion_routes_and_existing_routes_are_published(self, built_site: Path) -> None:
             assert {
                 path.relative_to(built_site) for path in built_site.rglob("*.html")
-            } == EXPECTED_HTML
+            } == EXPECTED_HTML | FAMILY_INDEXES | schema_pages()
 
         @pytest.mark.parametrize("relative", sorted(EXPECTED_HTML))
         def test_navigation_reaches_root_pages(self, built_site: Path, relative: Path) -> None:
@@ -433,7 +470,9 @@ class TestSiteNavigation:
             root = fromstring((built_site / "sitemap.xml").read_bytes())
             namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
             urls = [node.text for node in root.findall("s:url/s:loc", namespace)]
-            assert len(urls) == len(set(urls)) == 57
+            assert len(urls) == len(set(urls)) == SITEMAP_BASE + len(PREDICATES) + len(
+                site.schema_documents()
+            )
             assert root.find("s:url/s:lastmod", namespace) is None
 
         def test_local_image_loads_repository_bytes(self, repository: Path) -> None:
@@ -530,3 +569,26 @@ class TestContractPages:
         )
         site.main(["--out", str(tmp_path)])
         assert not (tmp_path / "contract/chunked-export/v1.html").exists()
+
+
+class TestEvaluatorPages:
+    """Every evaluator identifier under this host answers with a page at its exact URL."""
+
+    def test_payment_scope_v1_answers_both_forms_and_states_its_identifier(
+        self, tmp_path: Path
+    ) -> None:
+        documents = site.evaluator_documents()
+        assert any(s.parent.name == "payment-scope" and s.stem == "v1" for s, _, _ in documents)
+        site.main(["--out", str(tmp_path)])
+        sibling = tmp_path / "evaluator/payment-scope/v1.html"
+        directory = tmp_path / "evaluator/payment-scope/v1/index.html"
+        assert sibling.is_file() and directory.is_file()
+        text = sibling.read_text(encoding="utf-8")
+        assert f"{site.SITE_URL}/evaluator/payment-scope/v1" in text
+        assert "first failing dimension" in text
+
+    def test_evaluator_directory_alias_is_not_a_sitemap_entry(self, tmp_path: Path) -> None:
+        site.main(["--out", str(tmp_path)])
+        urls = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+        assert f"{site.SITE_URL}/evaluator/payment-scope/v1</loc>" in urls
+        assert "evaluator/payment-scope/v1/index.html" not in urls

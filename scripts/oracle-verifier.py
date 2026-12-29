@@ -18,6 +18,8 @@ shape of whichever external-verifier contract the harness is driving:
   decision;
 * the A2A canonicalization contract (``<target> <vector>``): the expected
   canonical bytes as ``canonical_utf8_hex``, or exit 1 where none exist;
+* the v0.1 per-check report contract (``<directory holding one member>``): the
+  member's expected verdict and the requirements it must be rejected under;
 * the admission contract: exit 0 when the member pairing this statement with
   the policy ``AEE_CONSUMER_POLICY`` names is admitted, 1 when it is not, and
   one JSON line carrying ``admitted`` and ``policyCodes``.
@@ -160,6 +162,25 @@ def suite_exit_codes(suite: str) -> dict[str, int]:
     raise SystemExit(f"no reader in this package names the suite {suite!r}")
 
 
+def suite_exit_function(suite: str) -> Any:
+    """The reader's own exit function, for a corpus whose answer is not one decision.
+
+    The x402 payment binding corpus answers two verdicts, so its exit status is a
+    function of both (``x402binding.exit_code``), not a lookup of one decision.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "packaging"))
+    import importlib
+    import pkgutil
+
+    import agent_evidence_vectors as pkg
+
+    for info in pkgutil.iter_modules(pkg.__path__):
+        module = importlib.import_module(f"agent_evidence_vectors.{info.name}")
+        if getattr(module, "SUITE", None) == suite:
+            return getattr(module, "exit_code", None)
+    return None
+
+
 def case_directory(case_path: str) -> int:
     """``<verifier> <cases/<id>/<member file>> [--policy <file>] --json``.
 
@@ -173,6 +194,9 @@ def case_directory(case_path: str) -> int:
         if entry.get("id") == stem:
             expected = dict(entry.get("expected") or {})
             print(json.dumps(expected))
+            exit_for = suite_exit_function(str(manifest.get("suite")))
+            if exit_for is not None:
+                return int(exit_for(expected))
             codes = suite_exit_codes(str(manifest.get("suite")))
             return codes.get(str(expected.get("decision")), 0)
     raise SystemExit(f"no MANIFEST row names {stem}")
@@ -239,6 +263,22 @@ def canonical_bytes(target: str, vector_path: str) -> int:
     return 0
 
 
+def report_member(directory: str) -> int:
+    """``<verifier> <directory>`` for the v0.1 per-check report corpus.
+
+    The harness writes one member, named for its identifier, into a directory of
+    its own, so the member is found by that name in the corpus.
+    """
+    names = os.listdir(directory)
+    if len(names) != 1:
+        raise SystemExit(f"{directory} holds {len(names)} files, not one member")
+    manifest_path = os.path.join(ROOT, "corpora", "vectors-w3c-report", "MANIFEST.json")
+    with open(manifest_path, encoding="utf-8") as f:
+        expected = member(json.load(f), names[0])["expected"]
+    print(json.dumps({"verdict": expected["verdict"], "rejects": expected["rejects"]}))
+    return 0
+
+
 def admission(manifest: dict[str, Any], statement: str, policy: str) -> int:
     """The admission contract: the member is the (statement, policy) pair."""
     pair = (os.path.basename(statement), os.path.basename(policy))
@@ -273,21 +313,49 @@ def contract_member_file(path: str) -> str | None:
     return "case.json"
 
 
+def audit_record(manifest: dict[str, Any], path: str) -> int:
+    """Answer an agent audit record member exactly as its MANIFEST declares,
+    in the shape the corpus README's contract names."""
+    row = member_for_file(manifest, path)
+    expected = row.get("expected") or {}
+    if row.get("kind") == "indeterminate":
+        verdict = str((row.get("readings") or [{}])[0].get("verdict"))
+    else:
+        verdict = str(expected.get("verdict"))
+    answer: dict[str, Any] = {"verdict": verdict, "codes": list(expected.get("codes") or [])}
+    for name in ("derivedTier", "withinLimit", "set", "dating"):
+        if name in expected:
+            answer[name] = expected[name]
+    print(json.dumps(answer, sort_keys=True))
+    return {"valid": 0, "malformed": 1}.get(verdict, 2)
+
+
 def main(argv: list[str]) -> int:
     args = argv[1:]
+    if len(args) == 1 and os.path.isdir(args[0]):
+        return report_member(args[0])
     if len(args) == 3 and args[2] == "--json" and os.path.isdir(args[1]):
         return suite_case_directory(args[0], args[1])
     if "--json" in args and args and os.path.basename(args[0]) == contract_member_file(args[0]):
         return case_directory(args[0])
     if len(args) == 2 and not args[0].endswith(".json"):
         return canonical_bytes(args[0], args[1])
+    if len(args) == 2 and args[1] == "--json":
+        _, found = find_manifest(args[0])
+        if found.get("suite") == "agent-audit-record-conformance":
+            return audit_record(found, args[0])
     if len(args) != 1:
         print("usage: oracle-verifier.py <member-file>", file=sys.stderr)
         return 2
-    suite_dir, manifest = find_manifest(args[0])
+    return one_member(args[0])
+
+
+def one_member(path: str) -> int:
+    """Answer the harness about one member file, by what the environment hands over."""
+    suite_dir, manifest = find_manifest(path)
     if os.environ.get("AEE_CONSUMER_POLICY"):
-        return admission(manifest, args[0], os.environ["AEE_CONSUMER_POLICY"])
-    row = member_for_file(manifest, args[0])
+        return admission(manifest, path, os.environ["AEE_CONSUMER_POLICY"])
+    row = member_for_file(manifest, path)
     if os.environ.get("AEV_RECEIPT_JWKS"):
         # Several receipt members share one receipt file and differ only in the
         # context the harness hands over, whose file is named for the member.

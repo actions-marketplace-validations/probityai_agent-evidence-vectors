@@ -1,11 +1,11 @@
 {
   "aggregate": {
     "counts": {
-      "recorded": 4,
+      "recorded": 8,
       "synthetic": 16
     },
     "line": "verdict: every member behaves as MANIFEST.json declares",
-    "total": 20
+    "total": 24
   },
   "anchor": {
     "kind": "digest-list-line",
@@ -17,7 +17,7 @@
     "routine": "corpus_digest in corpora/vectors-recorded/gen_vectors.py",
     "routine-file": "corpora/vectors-recorded/gen_vectors.py",
     "serialization": "corpus-routine",
-    "sha256": "55bf18e34d014ac0e0fd355effe06d3712d577072b47c125ca14e1fd33e9cbb9",
+    "sha256": "f40aaf9fc5af6a311fdf1edef57a9a8b6af62b346cec64eaea9dd33d18a42854",
     "verdicts": {
       "availability-failure": "inconclusive",
       "integrity-failure": "fail"
@@ -25,11 +25,11 @@
   },
   "artifacts": [
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -38,21 +38,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "swapped-in": "37e2ec7db38777ae34f262727c1ffb37ecc46607d72bcf54072b6e0eb56b4ac0",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-recorded/INDEX.md",
       "serialization": "bytes",
-      "sha256": "9c305763ab3be24593737018db48722acd1aa99a326166174c3e6a0b647ce00f"
+      "sha256": "bc7a3fce016ddd03c5dc4b099ff170a982aa156083f4417501e7575c1772826f"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -61,21 +61,21 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "swapped-in": "4019b3d5c2643dc4d52965fba83c0550411ae3f040bed8338b4bf3875230b0e8",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-recorded/README.md",
       "serialization": "bytes",
-      "sha256": "54835008eff2ad356879c41ebcb7866d6dd68d68bec280a2d92066e2a7f57a1b"
+      "sha256": "7aecb3b92fab44871e4d25cb7b2f6a57310e7f2ceacc4c776539df5eb7a18f5b"
     },
     {
-      "consumed": "unconsumed",
+      "consumed": "no-observed-effect",
       "evidence": {
         "baseline": {
           "exit-code": 0,
-          "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "corpus-digest": "unchanged",
         "pins-moved": [],
@@ -84,14 +84,14 @@
         ],
         "swapped": {
           "exit-code": 0,
-          "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+          "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
         },
         "swapped-in": "e926dcaa6d5695d43c76ee1146bc5b2e0acf8f041582a13d07cf123c24951e42",
         "test": "swap-and-re-pin"
       },
       "path": "corpora/vectors-recorded/gen_vectors.py",
       "serialization": "bytes",
-      "sha256": "ee5022cb8598bad1d80ccd274dcc0bfdaf1facf2c8811d034a252b49ec631218"
+      "sha256": "70383a876608d3ea8358ea9eee1d8ac8e0008b9b8b65557501a1e29c197c7344"
     }
   ],
   "boundary": {
@@ -178,6 +178,26 @@
         "suffix": ""
       },
       {
+        "dir": "sets/horizon-furui-day-2026-11-03",
+        "recursive": true,
+        "suffix": ""
+      },
+      {
+        "dir": "sets/horizon-seki-day-2026-12-02",
+        "recursive": true,
+        "suffix": ""
+      },
+      {
+        "dir": "sets/horizon-seki-day-2026-12-02-ots",
+        "recursive": true,
+        "suffix": ""
+      },
+      {
+        "dir": "sets/horizon-seki-day-2026-12-22-coverage",
+        "recursive": true,
+        "suffix": ""
+      },
+      {
         "dir": "sets/hs51-giskard09-acks",
         "recursive": true,
         "suffix": ""
@@ -201,7 +221,7 @@
     "root": "corpora/vectors-recorded"
   },
   "byte-identity": {
-    "pins": 149,
+    "pins": 210,
     "serialization": "bytes"
   },
   "canonicalization": {
@@ -218,12 +238,12 @@
       {
         "path": "go.mod",
         "serialization": "bytes",
-        "sha256": "c9f5a67159789ead4e2879e86805505c6ba22150b04bef360e6b3333125fb1c2"
+        "sha256": "bdaced9786d1897a3423a12ea42b0a348eb81d75be40c67321e9f6cf8c701365"
       },
       {
         "path": "go.work",
         "serialization": "bytes",
-        "sha256": "61a9b151174d1aca21dd4b851b7d9a88784c4e6674ba4550a01a36a22f165e47"
+        "sha256": "bba3245567badf24ef1d4e89bfbd02355dbe5786ab709b4299e2c006db2b9093"
       }
     ],
     "helpers": [],
@@ -232,26 +252,384 @@
     "revision": {
       "kind": "source-listing",
       "paths": [
-        "aee",
-        "cmd/aee-verify",
-        "corpusreaders",
+        "aee/admission.go",
+        "aee/carried_base64.go",
+        "aee/codes.go",
+        "aee/commitments.go",
+        "aee/jcs.go",
+        "aee/merkle.go",
+        "aee/pae.go",
+        "aee/recompute.go",
+        "aee/revocationlist.go",
+        "aee/runbinding.go",
+        "aee/statement.go",
+        "aee/tier.go",
+        "aee/types.go",
+        "aee/validity.go",
+        "aee/verify.go",
+        "cmd/aee-verify/corpus.go",
+        "cmd/aee-verify/main.go",
+        "corpusreaders/a2ajcs.go",
+        "corpusreaders/aci.go",
+        "corpusreaders/acscore.go",
+        "corpusreaders/actormarker.go",
+        "corpusreaders/admission.go",
+        "corpusreaders/ae128frame.go",
+        "corpusreaders/aeecorpus.go",
+        "corpusreaders/agentaction.go",
+        "corpusreaders/agentaction_chain.go",
+        "corpusreaders/agentdecision.go",
+        "corpusreaders/agenticprocess.go",
+        "corpusreaders/agentidentity.go",
+        "corpusreaders/agentregistrationclassification.go",
+        "corpusreaders/agentrequestproof.go",
+        "corpusreaders/aggregateaccounting.go",
+        "corpusreaders/aigeneration.go",
+        "corpusreaders/anchoredchain.go",
+        "corpusreaders/anchorstream.go",
+        "corpusreaders/approvalbinding.go",
+        "corpusreaders/artifactbinding.go",
+        "corpusreaders/assertiongrade.go",
+        "corpusreaders/attestationenvelope.go",
+        "corpusreaders/auditrecord.go",
+        "corpusreaders/auditrecord_consumption.go",
+        "corpusreaders/auditrecord_datasubject.go",
+        "corpusreaders/auditrecord_dating.go",
+        "corpusreaders/auditrecord_principal.go",
+        "corpusreaders/auditrecord_sequence.go",
+        "corpusreaders/authoritydispatch.go",
+        "corpusreaders/authorityepoch.go",
+        "corpusreaders/aveidresolution.go",
+        "corpusreaders/badgevc.go",
+        "corpusreaders/budgetlineage.go",
+        "corpusreaders/caip2.go",
+        "corpusreaders/canonical_base64.go",
+        "corpusreaders/capabilityrequirement.go",
+        "corpusreaders/cardmandate.go",
+        "corpusreaders/cardreceipt.go",
+        "corpusreaders/catalogtrust.go",
+        "corpusreaders/cborreceiptchain.go",
+        "corpusreaders/changeadmission.go",
+        "corpusreaders/chunkedexport.go",
+        "corpusreaders/common.go",
+        "corpusreaders/completionconfirmation.go",
+        "corpusreaders/connectorscope.go",
+        "corpusreaders/containmentjournal.go",
+        "corpusreaders/contextdiscovery.go",
+        "corpusreaders/controldecision.go",
+        "corpusreaders/convertedargs.go",
+        "corpusreaders/credreach.go",
+        "corpusreaders/decisionclient.go",
+        "corpusreaders/decisionrecord.go",
+        "corpusreaders/decisionrecord_binding.go",
+        "corpusreaders/decisionrecord_json.go",
+        "corpusreaders/decisionrecord_read.go",
+        "corpusreaders/definitiondigest.go",
+        "corpusreaders/delegationchain.go",
+        "corpusreaders/delegationlifecycle.go",
+        "corpusreaders/delegatorright.go",
+        "corpusreaders/descriptordigest.go",
+        "corpusreaders/destexchange.go",
+        "corpusreaders/dispatchfence.go",
+        "corpusreaders/dnsaid.go",
+        "corpusreaders/doneargv.go",
+        "corpusreaders/donechecks.go",
+        "corpusreaders/donerecords.go",
+        "corpusreaders/donerun.go",
+        "corpusreaders/emptyinterval.go",
+        "corpusreaders/evidencecell.go",
+        "corpusreaders/evidencestate.go",
+        "corpusreaders/evmsig.go",
+        "corpusreaders/executionbilling.go",
+        "corpusreaders/gatewayrevocationreplay.go",
+        "corpusreaders/gradefloor.go",
+        "corpusreaders/holderbound.go",
+        "corpusreaders/htxcases.go",
+        "corpusreaders/identityassurance.go",
+        "corpusreaders/identitybinding.go",
+        "corpusreaders/ietfagentrecord.go",
+        "corpusreaders/keydirectory.go",
+        "corpusreaders/keyrevocation.go",
+        "corpusreaders/lifecyclebinding.go",
+        "corpusreaders/mcpauthz.go",
+        "corpusreaders/mcpowasp.go",
+        "corpusreaders/mcprecord.go",
+        "corpusreaders/mcpresponsephase.go",
+        "corpusreaders/modelpreservation.go",
+        "corpusreaders/monitorcoverage.go",
+        "corpusreaders/oasfrecord.go",
+        "corpusreaders/observedeffect.go",
+        "corpusreaders/ocsfdecision.go",
+        "corpusreaders/ocsfjson.go",
+        "corpusreaders/ocsfrecord.go",
+        "corpusreaders/ocsfstream.go",
+        "corpusreaders/openweight.go",
+        "corpusreaders/paymentchainjoin.go",
+        "corpusreaders/paymentmandate.go",
+        "corpusreaders/physicalcompletion.go",
+        "corpusreaders/principalaction.go",
+        "corpusreaders/principalbinding.go",
+        "corpusreaders/printwitness.go",
+        "corpusreaders/propagationstep.go",
+        "corpusreaders/pyjson.go",
+        "corpusreaders/receiptchainend.go",
+        "corpusreaders/receiptsignature.go",
+        "corpusreaders/record.go",
+        "corpusreaders/recorded.go",
+        "corpusreaders/refundconnected.go",
+        "corpusreaders/refundconnected_aps.go",
+        "corpusreaders/refundconnected_run.go",
+        "corpusreaders/refundconnected_steps.go",
+        "corpusreaders/refundconnected_trust.go",
+        "corpusreaders/refundconnected_value.go",
+        "corpusreaders/refusalreason.go",
+        "corpusreaders/registry.go",
+        "corpusreaders/responsibilityescalation.go",
+        "corpusreaders/restartrecords.go",
+        "corpusreaders/revocationfence.go",
+        "corpusreaders/revocationlist.go",
+        "corpusreaders/routeshard.go",
+        "corpusreaders/rsadigestinfo.go",
+        "corpusreaders/rulecorpus.go",
+        "corpusreaders/runmetrics.go",
+        "corpusreaders/scittcose.go",
+        "corpusreaders/selfreported.go",
+        "corpusreaders/signaturecoverage.go",
+        "corpusreaders/sourcecoverage.go",
+        "corpusreaders/statusreceipt.go",
+        "corpusreaders/strictjson.go",
+        "corpusreaders/strictrecord.go",
+        "corpusreaders/telemetryevidence.go",
+        "corpusreaders/traceanchor.go",
+        "corpusreaders/uncertaineffect.go",
+        "corpusreaders/verdictlines.go",
+        "corpusreaders/verificationfee.go",
+        "corpusreaders/w3cintake.go",
+        "corpusreaders/w3cjcs.go",
+        "corpusreaders/w3creport.go",
+        "corpusreaders/x402binding.go",
+        "corpusreaders/x402identityusecases.go",
+        "corpusreaders/x402join.go",
+        "internal/identifiers/identifiers.go",
+        "internal/treecopy/open_other.go",
+        "internal/treecopy/open_unix.go",
+        "internal/treecopy/regular.go",
+        "internal/treecopy/treecopy.go",
+        "observedeffect/ijson.go",
+        "observedeffect/rules.go",
+        "observedeffect/verify.go",
         "go.mod"
       ],
       "serialization": "sha256-listing-v1",
-      "sha256": "fa0751e529d000d5fb3b3cde26f849fe1e6b5c6e28b0ed4aab55c25e79e5f5c7"
+      "sha256": "5cfb43f03da597eb234f390dbc5010c485bd0d878b8465fd70d22f3db8d964b8"
     },
     "runtime": {
       "name": "go",
       "version": "1.26"
     },
     "shared-verification-code": [
-      "aee",
-      "cmd/aee-verify",
-      "corpusreaders",
+      "aee/admission.go",
+      "aee/carried_base64.go",
+      "aee/codes.go",
+      "aee/commitments.go",
+      "aee/jcs.go",
+      "aee/merkle.go",
+      "aee/pae.go",
+      "aee/recompute.go",
+      "aee/revocationlist.go",
+      "aee/runbinding.go",
+      "aee/statement.go",
+      "aee/tier.go",
+      "aee/types.go",
+      "aee/validity.go",
+      "aee/verify.go",
+      "cmd/aee-verify/corpus.go",
+      "cmd/aee-verify/main.go",
+      "corpusreaders/a2ajcs.go",
+      "corpusreaders/aci.go",
+      "corpusreaders/acscore.go",
+      "corpusreaders/actormarker.go",
+      "corpusreaders/admission.go",
+      "corpusreaders/ae128frame.go",
+      "corpusreaders/aeecorpus.go",
+      "corpusreaders/agentaction.go",
+      "corpusreaders/agentaction_chain.go",
+      "corpusreaders/agentdecision.go",
+      "corpusreaders/agenticprocess.go",
+      "corpusreaders/agentidentity.go",
+      "corpusreaders/agentregistrationclassification.go",
+      "corpusreaders/agentrequestproof.go",
+      "corpusreaders/aggregateaccounting.go",
+      "corpusreaders/aigeneration.go",
+      "corpusreaders/anchoredchain.go",
+      "corpusreaders/anchorstream.go",
+      "corpusreaders/approvalbinding.go",
+      "corpusreaders/artifactbinding.go",
+      "corpusreaders/assertiongrade.go",
+      "corpusreaders/attestationenvelope.go",
+      "corpusreaders/auditrecord.go",
+      "corpusreaders/auditrecord_consumption.go",
+      "corpusreaders/auditrecord_datasubject.go",
+      "corpusreaders/auditrecord_dating.go",
+      "corpusreaders/auditrecord_principal.go",
+      "corpusreaders/auditrecord_sequence.go",
+      "corpusreaders/authoritydispatch.go",
+      "corpusreaders/authorityepoch.go",
+      "corpusreaders/aveidresolution.go",
+      "corpusreaders/badgevc.go",
+      "corpusreaders/budgetlineage.go",
+      "corpusreaders/caip2.go",
+      "corpusreaders/canonical_base64.go",
+      "corpusreaders/capabilityrequirement.go",
+      "corpusreaders/cardmandate.go",
+      "corpusreaders/cardreceipt.go",
+      "corpusreaders/catalogtrust.go",
+      "corpusreaders/cborreceiptchain.go",
+      "corpusreaders/changeadmission.go",
+      "corpusreaders/chunkedexport.go",
+      "corpusreaders/common.go",
+      "corpusreaders/completionconfirmation.go",
+      "corpusreaders/connectorscope.go",
+      "corpusreaders/containmentjournal.go",
+      "corpusreaders/contextdiscovery.go",
+      "corpusreaders/controldecision.go",
+      "corpusreaders/convertedargs.go",
+      "corpusreaders/credreach.go",
+      "corpusreaders/decisionclient.go",
+      "corpusreaders/decisionrecord.go",
+      "corpusreaders/decisionrecord_binding.go",
+      "corpusreaders/decisionrecord_json.go",
+      "corpusreaders/decisionrecord_read.go",
+      "corpusreaders/definitiondigest.go",
+      "corpusreaders/delegationchain.go",
+      "corpusreaders/delegationlifecycle.go",
+      "corpusreaders/delegatorright.go",
+      "corpusreaders/descriptordigest.go",
+      "corpusreaders/destexchange.go",
+      "corpusreaders/dispatchfence.go",
+      "corpusreaders/dnsaid.go",
+      "corpusreaders/doneargv.go",
+      "corpusreaders/donechecks.go",
+      "corpusreaders/donerecords.go",
+      "corpusreaders/donerun.go",
+      "corpusreaders/emptyinterval.go",
+      "corpusreaders/evidencecell.go",
+      "corpusreaders/evidencestate.go",
+      "corpusreaders/evmsig.go",
+      "corpusreaders/executionbilling.go",
+      "corpusreaders/gatewayrevocationreplay.go",
+      "corpusreaders/gradefloor.go",
+      "corpusreaders/holderbound.go",
+      "corpusreaders/htxcases.go",
+      "corpusreaders/identityassurance.go",
+      "corpusreaders/identitybinding.go",
+      "corpusreaders/ietfagentrecord.go",
+      "corpusreaders/keydirectory.go",
+      "corpusreaders/keyrevocation.go",
+      "corpusreaders/lifecyclebinding.go",
+      "corpusreaders/mcpauthz.go",
+      "corpusreaders/mcpowasp.go",
+      "corpusreaders/mcprecord.go",
+      "corpusreaders/mcpresponsephase.go",
+      "corpusreaders/modelpreservation.go",
+      "corpusreaders/monitorcoverage.go",
+      "corpusreaders/oasfrecord.go",
+      "corpusreaders/observedeffect.go",
+      "corpusreaders/ocsfdecision.go",
+      "corpusreaders/ocsfjson.go",
+      "corpusreaders/ocsfrecord.go",
+      "corpusreaders/ocsfstream.go",
+      "corpusreaders/openweight.go",
+      "corpusreaders/paymentchainjoin.go",
+      "corpusreaders/paymentmandate.go",
+      "corpusreaders/physicalcompletion.go",
+      "corpusreaders/principalaction.go",
+      "corpusreaders/principalbinding.go",
+      "corpusreaders/printwitness.go",
+      "corpusreaders/propagationstep.go",
+      "corpusreaders/pyjson.go",
+      "corpusreaders/receiptchainend.go",
+      "corpusreaders/receiptsignature.go",
+      "corpusreaders/record.go",
+      "corpusreaders/recorded.go",
+      "corpusreaders/refundconnected.go",
+      "corpusreaders/refundconnected_aps.go",
+      "corpusreaders/refundconnected_run.go",
+      "corpusreaders/refundconnected_steps.go",
+      "corpusreaders/refundconnected_trust.go",
+      "corpusreaders/refundconnected_value.go",
+      "corpusreaders/refusalreason.go",
+      "corpusreaders/registry.go",
+      "corpusreaders/responsibilityescalation.go",
+      "corpusreaders/restartrecords.go",
+      "corpusreaders/revocationfence.go",
+      "corpusreaders/revocationlist.go",
+      "corpusreaders/routeshard.go",
+      "corpusreaders/rsadigestinfo.go",
+      "corpusreaders/rulecorpus.go",
+      "corpusreaders/runmetrics.go",
+      "corpusreaders/scittcose.go",
+      "corpusreaders/selfreported.go",
+      "corpusreaders/signaturecoverage.go",
+      "corpusreaders/sourcecoverage.go",
+      "corpusreaders/statusreceipt.go",
+      "corpusreaders/strictjson.go",
+      "corpusreaders/strictrecord.go",
+      "corpusreaders/telemetryevidence.go",
+      "corpusreaders/traceanchor.go",
+      "corpusreaders/uncertaineffect.go",
+      "corpusreaders/verdictlines.go",
+      "corpusreaders/verificationfee.go",
+      "corpusreaders/w3cintake.go",
+      "corpusreaders/w3cjcs.go",
+      "corpusreaders/w3creport.go",
+      "corpusreaders/x402binding.go",
+      "corpusreaders/x402identityusecases.go",
+      "corpusreaders/x402join.go",
+      "internal/identifiers/identifiers.go",
+      "internal/treecopy/open_other.go",
+      "internal/treecopy/open_unix.go",
+      "internal/treecopy/regular.go",
+      "internal/treecopy/treecopy.go",
+      "observedeffect/ijson.go",
+      "observedeffect/rules.go",
+      "observedeffect/verify.go",
       "go.mod"
     ]
   },
   "checks": [
+    {
+      "check": "v4a572101bd5b373a",
+      "native": {
+        "reasons": [],
+        "verdict": "recorded"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v57e9c78d92e920d4",
+      "native": {
+        "reasons": [],
+        "verdict": "recorded"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "v739556df0e103a7b",
+      "native": {
+        "reasons": [],
+        "verdict": "recorded"
+      },
+      "state": "pass"
+    },
+    {
+      "check": "vd6666d723b5ac592",
+      "native": {
+        "reasons": [],
+        "verdict": "recorded"
+      },
+      "state": "pass"
+    },
     {
       "check": "vffe71a23d73cb508",
       "native": {
@@ -415,7 +793,7 @@
   ],
   "corpus-digest": {
     "serialization": "sha256-listing-v1",
-    "sha256": "65b273f4f654a016136849434cd055b68533cc33f93f9e7d0596db6925776b2f"
+    "sha256": "fc4b50fa1c592de101d9408ce45da2d4d958698c46b3fa7d53f13407d981a8c3"
   },
   "exit-code": 0,
   "exit-rule": "zero-iff-every-check-passes",
@@ -425,6 +803,10 @@
   "manifest": {
     "closed": true,
     "ids": [
+      "v4a572101bd5b373a",
+      "v57e9c78d92e920d4",
+      "v739556df0e103a7b",
+      "vd6666d723b5ac592",
       "vffe71a23d73cb508",
       "vf2da54b4b4840bb9",
       "va39e75242339c787",
@@ -447,9 +829,273 @@
       "v71d56db94fd4657c"
     ],
     "path": "corpora/vectors-recorded/MANIFEST.json",
-    "sha256": "1ca25d6967445c366dad74137b6916a7cc1cda0103105ca70fd61e59f182713d"
+    "sha256": "c95a7ab16fb30ee7c8a5acdc9037daff31d71cf1bd26c54cced5b66bf88ddafa"
   },
   "members": [
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-furui-day-2026-11-03/LICENSE",
+          "sha256": "fb64e419d1d94dfa6afc2927c35bbe577627701cd9fae4ca139483d5e2bec72d"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-furui-day-2026-11-03/SOURCE.json",
+          "sha256": "0acd5b934e82e009ab75690e7cdc98ab7817236d77601d76ab8d7a7e539c685c"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-furui-day-2026-11-03/bytes/README.md",
+          "sha256": "842f77e9a250d10b0be41db58f241adfa8366bd96b051655dea21b4e318b519f"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-furui-day-2026-11-03/bytes/SHA256SUMS",
+          "sha256": "1365ea75e1f61c33814289c7d7a039340946f8705ba51b9896d7023111b1ce78"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-furui-day-2026-11-03/bytes/keys.json",
+          "sha256": "76c830ddc86480e61e0dd7815b58df22c637c0efb2bf1f7f4f5738466a90f1b1"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-furui-day-2026-11-03/bytes/leaf-0.json",
+          "sha256": "e662a273ba8d4ce62073776970a18f07ae5f4570dd226a6418ab60266736b7e9"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-furui-day-2026-11-03/bytes/leaf-1.json",
+          "sha256": "25635d668c1e309b93db59471364b9a4ec6d38129be7cf65463d4d2cc404999f"
+        }
+      ],
+      "id": "v4a572101bd5b373a"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/LICENSE",
+          "sha256": "fb64e419d1d94dfa6afc2927c35bbe577627701cd9fae4ca139483d5e2bec72d"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/SOURCE.json",
+          "sha256": "cc51dcdaf8ee7399f86ca9a896c1846aab7092bf5ea595ad7432b9cd4bf83300"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/README.md",
+          "sha256": "ffd997393f0ec2d51a33ab33d48571f2b01e99cde0fa01960aa99aff0538280a"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/RUN.json",
+          "sha256": "43c141d64aeb87e3b334de68e9ad78ca697014a2a08df5f9cf3c6c0de1860340"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/SETTLED.json",
+          "sha256": "aa6b1135983efca7be5065860151c879f413afa29610d35f5a1fc2d5e0e7d0be"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/SHA256SUMS",
+          "sha256": "1308708a251d0872082c69d6cfea5d7560c36e0c74dd1a7299894adf0e4da527"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/admission_audit.anchored.json",
+          "sha256": "7f9114de9d9abbb2d63eab0f51874ab9096ecc227d4954604fc77e6c7df052a9"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/admission_audit.json",
+          "sha256": "19c0cecf5dd1942040a919ff865467329ab35d79986424670817e42e8d7faf40"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/admission_report.anchored.json",
+          "sha256": "b71c47b966e2d5b00120e9b1f390e4cdd0b8cf515976103d5df0be2703bee243"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/admission_report.json",
+          "sha256": "cdfbfeb286c6ff99879b1d5692c1fb08502b92d4e3c3b135fb1660257e109362"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/contract.json",
+          "sha256": "5ce9dbcd1430f6a27d827f43066228b399fa54d9218b28dbb6863c38510500c6"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/execution_report.anchored.json",
+          "sha256": "5b227c517f3fca8933030bef4cc5eec5f26bb7eba8c9cf1c3037be13780ad28c"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/execution_report.json",
+          "sha256": "aa028f4a569bb2451209998e29c14f56bfefd290ca4086a00620f844bf7937b8"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/request_audit.json",
+          "sha256": "802761aaa1964d04214ff5d251e27ebff01464a14a212f9206fb31b8a5ffda44"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/request_compare.json",
+          "sha256": "8daf98b75d658e5f3923bcb9e7c63b9bdeb9839f10289dcbfa118655f8bd31f4"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/request_report.json",
+          "sha256": "8b00633405323d72dc9fd86825da59708d84da603ae7bda9a09d8231766b748a"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/seki-door.json",
+          "sha256": "42cf0e5163201925f1a16304dc7b7e32033281295f6f315b382c32e11c10f1f5"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02/bytes/settlement.json",
+          "sha256": "90f34b974c1d0543ae4e8a7314a1fe1bfb005b22366ec0b7f01079558f9cd7c3"
+        }
+      ],
+      "id": "v57e9c78d92e920d4"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/LICENSE",
+          "sha256": "fb64e419d1d94dfa6afc2927c35bbe577627701cd9fae4ca139483d5e2bec72d"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/SOURCE.json",
+          "sha256": "327b5a5cd44405653a86ef1168e1fe3f740d27cf4d96837bc6bfa8fd07821c3c"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/BINDINGS.json",
+          "sha256": "3254d65374bdf7dffa12b2e1b163c3f7fb47fbe20b59581b770493b85d8e6aa3"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/README.md",
+          "sha256": "6658c5e5da6526ed9dcb5d89a62e7ce9ef44d66c1b66e2d345e9f72055b1c951"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/RUN.json",
+          "sha256": "43c141d64aeb87e3b334de68e9ad78ca697014a2a08df5f9cf3c6c0de1860340"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/SETTLED.json",
+          "sha256": "aa6b1135983efca7be5065860151c879f413afa29610d35f5a1fc2d5e0e7d0be"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/SHA256SUMS",
+          "sha256": "f92cb294bed4d4efe8f76d248f6b99bebed95af39c193a456169032f4f85da19"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/admission_audit.anchored.json",
+          "sha256": "7f9114de9d9abbb2d63eab0f51874ab9096ecc227d4954604fc77e6c7df052a9"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/admission_audit.json",
+          "sha256": "19c0cecf5dd1942040a919ff865467329ab35d79986424670817e42e8d7faf40"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/admission_report.anchored.json",
+          "sha256": "b71c47b966e2d5b00120e9b1f390e4cdd0b8cf515976103d5df0be2703bee243"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/admission_report.json",
+          "sha256": "cdfbfeb286c6ff99879b1d5692c1fb08502b92d4e3c3b135fb1660257e109362"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/contract.json",
+          "sha256": "5ce9dbcd1430f6a27d827f43066228b399fa54d9218b28dbb6863c38510500c6"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/execution_report.anchored.json",
+          "sha256": "5b227c517f3fca8933030bef4cc5eec5f26bb7eba8c9cf1c3037be13780ad28c"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/execution_report.json",
+          "sha256": "aa028f4a569bb2451209998e29c14f56bfefd290ca4086a00620f844bf7937b8"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/header_view.json",
+          "sha256": "4a233543c511f39923658326f841dc34d668c129a83c2996b86e558ee56a1f4d"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/ledger_batch_425.json",
+          "sha256": "815dca3160073d3e03a1487bcdc4b13aa98ce5cf44e15cd80d1e6de6c7341bfb"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/ledger_batch_425.json.ots",
+          "sha256": "8f38a8609e4b81917b0ff239fc36f743bcffccf678c63b117bbdc883715420d3"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/ledger_batch_428.json",
+          "sha256": "17b978b409a92728181e0661aeb81a122891f30ed87a991d7073ff2b8dc02a98"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/ledger_batch_428.json.ots",
+          "sha256": "ab24cf39f79788d22f6cea23947d2542ae3523737ad2d81584cd57d78a140383"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/request_audit.json",
+          "sha256": "802761aaa1964d04214ff5d251e27ebff01464a14a212f9206fb31b8a5ffda44"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/request_compare.json",
+          "sha256": "8daf98b75d658e5f3923bcb9e7c63b9bdeb9839f10289dcbfa118655f8bd31f4"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/request_report.json",
+          "sha256": "8b00633405323d72dc9fd86825da59708d84da603ae7bda9a09d8231766b748a"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/seki-door.json",
+          "sha256": "42cf0e5163201925f1a16304dc7b7e32033281295f6f315b382c32e11c10f1f5"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-02-ots/bytes/settlement.json",
+          "sha256": "90f34b974c1d0543ae4e8a7314a1fe1bfb005b22366ec0b7f01079558f9cd7c3"
+        }
+      ],
+      "id": "v739556df0e103a7b"
+    },
+    {
+      "files": [
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/LICENSE",
+          "sha256": "fb64e419d1d94dfa6afc2927c35bbe577627701cd9fae4ca139483d5e2bec72d"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/SOURCE.json",
+          "sha256": "0356c16cafe0dc3d38365aef84e25d47a5df7faaed042872549409062a7ec45a"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/README.md",
+          "sha256": "22816d5891918361f3b86edcffd4109d5ce3d3e1fd63a22d638cb8a218dee81b"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/SHA256SUMS",
+          "sha256": "0a5002b17af794a1cfe511b8dcc51173e26f9c3bc2fc04fc28ad076448444309"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/compare-not-asked/capability.json",
+          "sha256": "cd419dfa44154afffc72d739756fe6732f1d8c51200e2fc6207e4826fac8036d"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/compare-not-asked/case.json",
+          "sha256": "f12932fe8e8f77ff46c8c523537fea55d88763d7b819aa9d2c10ca62ce8e1e82"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/compare-not-asked/observation.json",
+          "sha256": "d2bf385df49b790135bcd0e71c99a40fd77c3675fa8b9ba49f0ea40b50272e25"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/head.json",
+          "sha256": "3b3783b2bc1af16a96d4f5580d3fa6b5285a75c9332b36f35f485f8652284a52"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/lines.json",
+          "sha256": "f0ec5624376557fc25a44ecd8efc5377e6bbd4f29c914820c99725753be70360"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/report-admitted/capability.json",
+          "sha256": "27e1a86d8be82a7a3109d6e3c1c26123e57b2fcdb55d8d5c129b04f3f5a94874"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/report-admitted/case.json",
+          "sha256": "6149f15c3a82a6ccd72f1ddb9e9d30b89e727a00c1f155ebee7668fbb66619c7"
+        },
+        {
+          "path": "corpora/vectors-recorded/sets/horizon-seki-day-2026-12-22-coverage/bytes/report-admitted/observation.json",
+          "sha256": "59d7e14568a5757dcd2ebca450b513e512210e3652679c95918e4de8e43446c0"
+        }
+      ],
+      "id": "vd6666d723b5ac592"
+    },
     {
       "files": [
         {
@@ -1163,7 +1809,7 @@
       "reference": {
         "path": "release/intake/native/vectors-recorded.json",
         "serialization": "bytes",
-        "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+        "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
       }
     },
     {
@@ -1172,7 +1818,7 @@
       "reference": {
         "path": "release/intake/native/vectors-recorded.txt",
         "serialization": "bytes",
-        "sha256": "a8a93f494e326b31b3c0689b30fd635067bea476923628d5bc3831c2cb4a7c5e"
+        "sha256": "68274785f6fbc0b6dccb48cab40c6f85bdcf6787b8c5cca405a34e4f4369c5e6"
       }
     },
     {
@@ -1197,11 +1843,11 @@
     "runs": [
       {
         "process": "run-1",
-        "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+        "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
       },
       {
         "process": "run-2",
-        "sha256": "af4dbec39f3fd701ff2900cea3ab193f1addf3963f44aa5e8a4e074ea3c72d7d"
+        "sha256": "e85e63619f8d4637e285ff7de60f7964c10ebe3fd4cdd7e0a85a6f253c790ff1"
       }
     ],
     "seed": null,
@@ -1215,7 +1861,7 @@
       "action-occurred-or-authority"
     ],
     "establishes": [
-      "aee-verify, at the source listing named here, judges each of the 20 pinned members of recorded-set-conformance/v1 as its manifest declares"
+      "aee-verify, at the source listing named here, judges each of the 24 pinned members of recorded-set-conformance/v1 as its manifest declares"
     ],
     "leaves-open": [
       "whether an implementation written from the specification, run by someone other than an author, reaches the same verdicts",
@@ -1226,9 +1872,13 @@
   "selector": {
     "expression": "*",
     "language": "id-glob",
-    "matched": 20,
+    "matched": 24,
     "require": "at-least-one",
     "selected": [
+      "v4a572101bd5b373a",
+      "v57e9c78d92e920d4",
+      "v739556df0e103a7b",
+      "vd6666d723b5ac592",
       "vffe71a23d73cb508",
       "vf2da54b4b4840bb9",
       "va39e75242339c787",

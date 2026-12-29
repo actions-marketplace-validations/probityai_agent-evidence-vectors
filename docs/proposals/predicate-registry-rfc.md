@@ -17,7 +17,9 @@ The person or project that emits the type files the entry, by pull request. The 
 1. the URI under `predicate/v1/`;
 2. the owner, by GitHub handle;
 3. where the normative field definitions live;
-4. the envelope: an in-toto Statement, in DSSE or bare;
+4. the envelope: an in-toto Statement, in DSSE or bare, or the bare JSON record a corpus in this repository mints
+   (for example the `contractId`, `recordId`, `facts` and `response` record of `vectors-refusal-reason-priority`). A bare
+   record is filed as it is; it is never wrapped in a Statement only to fit this item;
 5. one example record that validates;
 6. the compatibility rule: a v2 is a new URI beside v1, never a change to v1;
 7. `confirmed_at`: who confirmed which revision of the field definitions, with a link to that confirmation. An entry
@@ -52,7 +54,8 @@ Each family below has already been shown on #352 or in a pull request. The perso
 | `refund-connected` | #432 (merged) | slot for its contributor to file |
 | `paid-audit-record` | #247 | slot for its contributor to file |
 | `privacy-access-request` | #423 | slot for its contributor to file |
-| `rttp-refusal` | #453 | this repository builds the `vectors-rttp-refusal` suite now from the five-value refusal vocabulary in #453, with the contributor credited in the suite manifest; the slot is filed by its contributor, or by this repository if they do not file |
+| `rttp-refusal` | #453 | registered as `predicate/v1/refusal-reason-priority`, corpus `vectors-refusal-reason-priority` (#483); its owner confirmed revision 02 of the draft in #492 |
+| `attestation-envelope` | #585 | registered as `predicate/v1/attestation-envelope`, from Section 7.2 of draft-li-rttp-iqa-addressing-03; corpus `vectors-attestation-envelope` (#962); its owner confirmed revision 03 in #585 (revision 02 was the first offered text) |
 | `physical-completion` | #80 | this repository builds the `vectors-physical-completion` suite now from draft-noa-scitt-ai-agent-receipt-01 sections 8.1 to 8.3 (rejects) and 1.5 (indeterminate), crediting #80 in the suite manifest, and #80 closes with a link to it |
 
 A slot is a reservation, not an entry. Demand seen on a thread is not settled semantics, and nothing is listed as

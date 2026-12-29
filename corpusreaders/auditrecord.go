@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/probityai/agent-evidence-vectors/aee"
+	"github.com/probityai/agent-evidence-vectors/internal/identifiers"
 )
 
 func init() { register(auditRecord{}) }
@@ -24,8 +25,13 @@ func init() { register(auditRecord{}) }
 // auditRecord judges corpora/vectors-agent-audit-record/, the conformance corpus of
 // Appendix B of draft-gilda-audit-agent-audit-record-00, which replaces
 // draft-gilda-wimse-agent-audit-record-02: every evaluation carries inputs,
-// each entry's age runs from lastResult to decision.reportedAt, and the
-// unavailable inputs are derived from the entries. Rows R1 to R9 are retained
+// each entry's age runs from lastResult to the reference time, and the
+// unavailable inputs are derived from the entries. The reference time is
+// decision.reportedAt, and an age equal to maxAge is fresh (FR2), under the
+// published text; under the text proposed for revision 05 it is
+// decision.evaluatedAt when the record carries it (FR21 to FR27) and an age
+// equal to maxAge is stale (FR24, FR28, PS1c). Every member is judged under the
+// text it is labelled with (arManifest.textFor). Rows R1 to R9 are retained
 // records, the envelope beside its retention entry, and each is judged twice:
 // the envelope's verdict, and the dating check of Section 4.7.1, reported
 // beside the verdict.
@@ -100,7 +106,7 @@ var arUnavailableInputs = []string{"standing-source", "key-source", "consumption
 // input set extended by arV2Inputs. A closed set grows only under a new URI, so
 // a verifier configured for the v1 URI never meets a value it must refuse there
 // (rows PS1 and PS2).
-const arPredicateTypeV2 = "https://probityai.github.io/agent-evidence-vectors/predicate/v2/agent-audit-record"
+var arPredicateTypeV2 = identifiers.Identifier("agent-evidence-vectors/predicate/v2/agent-audit-record")
 
 // arV2Inputs is what the v2 URI adds to both input sets, and only under that
 // URI: the source the principal's standing is established from.
@@ -110,7 +116,7 @@ var arV2Inputs = []string{"principal-standing-source"}
 // URI, the one the verifier was configured to accept. It reads the sets at call
 // time, so a test that narrows one narrows this too.
 func arInputsUnder(predicateType string, base []string) []string {
-	if predicateType != arPredicateTypeV2 {
+	if identifiers.CanonicalIdentifier(predicateType) != arPredicateTypeV2 {
 		return base
 	}
 	return append(append([]string{}, base...), arV2Inputs...)
@@ -171,17 +177,41 @@ var arCAIP19 = regexp.MustCompile(`^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}/[-a-z0-9]
 // limit document than the record's own.
 var arConsumptionChecks = map[string]bool{
 	"misplaced": true, "reserved": true, "distinct-keys": true, "operation-key": true,
-	"counts": true, "state-revision": true, "key-reuse": true,
+	"counts": true, "state-revision": true, "key-reuse": true, "retry-amount": true,
 	"supersedes-digest": true, "supersedes-self": true,
 	"asset-id": true, "asset-decimals": true, "asset-exclusive": true,
 	"retry-payee": true, "settled-amount": true, "settled-terms": true, "settled-source": true,
-	"zero-settled-transaction": true, "empty-transaction-nonzero": true, "zero-settled-deadline": true,
+	"zero-settled-transaction": true, "empty-transaction-nonzero": true, "transaction-at-zero": true, "zero-settled-deadline": true,
 }
 
-// arDeadlineInclusive says whether a record dated exactly at a zero
-// settlement's deadline ends its hold (CS54): the hold ends at or after it. A
+// arTextPublished is the latest revision the IETF has published, the text a
+// member carrying draftRevision is judged under. arTextProposed05 adds the rules
+// docs/proposals/ propose for revision 05: decision.evaluatedAt as the reference
+// time, the at-or-past freshness boundary, the principal members
+// identityProvider and pinnedThumbprint, and a hold released only by a record
+// dated after its deadline. The names are agent-evidence-verify's (0.11.0).
+const (
+	arTextPublished  = "draft-gilda-audit-agent-audit-record-04"
+	arTextProposed05 = "draft-gilda-audit-agent-audit-record-05-proposed"
+)
+
+// arStaleAtMaxAge says, by text, whether an input whose age equals its maxAge
+// is stale: fresh under the published text (-04 Section 5.4, FR2), stale under
+// the proposed text (FR24, FR28, PS1c). A test sets one entry to ask what a
+// reader with the other boundary does.
+var arStaleAtMaxAge = map[string]bool{arTextPublished: false, arTextProposed05: true}
+
+// arDeadlineInclusive says, by text, whether a record dated exactly at a zero
+// settlement's deadline ends its hold: at or after it under the published text
+// (CS54), only after it under the proposed text (CS55). A
 // test sets it false.
-var arDeadlineInclusive = true
+var arDeadlineInclusive = map[string]bool{arTextPublished: true, arTextProposed05: false}
+
+// arUnreadableRecordEntry says, by text, what the dating check reports of the
+// entry beside a record that cannot be read. Revision 04's Appendix B prints the
+// entry malformed (row X15), and no section of it states a rule that makes it so;
+// the text proposed for revision 05 says the check is not evaluated.
+var arUnreadableRecordEntry = map[string]string{arTextPublished: "malformed", arTextProposed05: "not-evaluated"}
 
 // arSettledReadingHeld reads the held amount, not the settled one, as what a
 // later record of the ledger counts for a call that carries settled. A test
@@ -263,6 +293,7 @@ type arState struct {
 	pred          map[string]any
 	tier          string
 	predicateType string
+	text          string
 }
 
 // arAt walks a dotted path through nested objects. A missing or mistyped step
@@ -332,12 +363,53 @@ func arUnder(path, scope string) bool {
 	return path == strings.TrimSuffix(scope, "/") || strings.HasPrefix(path, base)
 }
 
+// arRFC3339 is an RFC 3339 date-time (Section 5.6): the separator and the Z in
+// either case, seconds required, a fraction of any length, a numeric offset with
+// its colon. time.Parse alone also reads a comma fraction, which RFC 3339 does
+// not allow, and refuses the lowercase t and z, which it does.
+var arRFC3339 = regexp.MustCompile(`^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})$`)
+
+// arOffsetInRange holds a numeric offset to RFC 3339's bounds, hours at most 23 and
+// minutes at most 59, which time.Parse does not (it reads +24:00 and +05:60).
+func arOffsetInRange(zone string) bool {
+	if len(zone) != 6 {
+		return true // Z or z
+	}
+	return zone[1:3] <= "23" && zone[4:6] <= "59"
+}
+
+// arInstant reads an RFC 3339 date-time, its fraction kept to the microsecond as
+// the Python reader keeps it, so the two rails order every pair of times alike. A
+// seconds value of 60 is a leap second, read only at 23:59 UTC on the last day of a
+// month (Sections 5.6 and 5.7), as the instant one second after 23:59:59.
 func arInstant(value string) (time.Time, error) {
-	instant, err := time.Parse(time.RFC3339, value)
+	m := arRFC3339.FindStringSubmatch(value)
+	if m == nil || !arOffsetInRange(m[8]) {
+		return time.Time{}, arRefuse("timestamp-malformed")
+	}
+	second, fraction := m[6], m[7]
+	if second == "60" {
+		second = "59"
+	}
+	if len(fraction) > 6 {
+		fraction = fraction[:6]
+	}
+	if fraction != "" {
+		fraction = "." + fraction
+	}
+	text := m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":" + second + fraction + strings.ToUpper(m[8])
+	instant, err := time.Parse(time.RFC3339Nano, text)
 	if err != nil {
 		return time.Time{}, arRefuse("timestamp-malformed")
 	}
-	return instant, nil
+	if m[6] != "60" {
+		return instant, nil
+	}
+	utc := instant.UTC()
+	if utc.Hour() != 23 || utc.Minute() != 59 || utc.AddDate(0, 0, 1).Day() != 1 {
+		return time.Time{}, arRefuse("timestamp-malformed")
+	}
+	return instant.Add(time.Second), nil
 }
 
 func arDepth(value any) int {
@@ -436,7 +508,7 @@ type arReport struct {
 
 // arVerify judges one DSSE envelope. disabled names one rule to skip, which is
 // how the mutation test asks whether that rule is load-bearing.
-func arVerify(raw []byte, predicateType, observerKey, disabled string) arReport {
+func arVerify(raw []byte, predicateType, observerKey, text, disabled string) arReport {
 	var envelope struct {
 		Payload     string `json:"payload"`
 		PayloadType string `json:"payloadType"`
@@ -444,11 +516,11 @@ func arVerify(raw []byte, predicateType, observerKey, disabled string) arReport 
 			Sig string `json:"sig"`
 		} `json:"signatures"`
 	}
-	if err := aee.CheckIJSON(raw); err != nil || json.Unmarshal(raw, &envelope) != nil ||
+	if err := aee.CheckIJSON(raw); err != nil || strictUnmarshal(raw, &envelope) != nil ||
 		envelope.PayloadType != arPayloadType {
 		return arReport{verdict: "malformed", code: "envelope-unreadable"}
 	}
-	payload, err := base64.StdEncoding.DecodeString(envelope.Payload)
+	payload, err := decodeCanonical(base64.StdEncoding, envelope.Payload)
 	if err != nil {
 		return arReport{verdict: "malformed", code: "envelope-unreadable"}
 	}
@@ -463,7 +535,7 @@ func arVerify(raw []byte, predicateType, observerKey, disabled string) arReport 
 	if _, isList := statement["subject"].([]any); !ok || !isList {
 		return arReport{verdict: "malformed", code: "statement-shape"}
 	}
-	state := &arState{statement: statement, pred: pred, predicateType: predicateType}
+	state := &arState{statement: statement, pred: pred, predicateType: predicateType, text: text}
 	for _, rule := range arRules(predicateType) {
 		if rule.name == disabled {
 			continue
@@ -495,7 +567,7 @@ func arSignatureHolds(signatures []struct {
 	}
 	message := aee.PAE(arPayloadType, canonical)
 	for _, entry := range signatures {
-		sig, err := base64.StdEncoding.DecodeString(entry.Sig)
+		sig, err := decodeCanonical(base64.StdEncoding, entry.Sig)
 		if err == nil && ed25519.Verify(ed25519.PublicKey(key), message, sig) {
 			return true
 		}
@@ -514,7 +586,7 @@ func arRules(predicateType string) []arRule {
 			if s.statement["_type"] != arStatementType {
 				return arRefuse("statement-type-unexpected")
 			}
-			if s.statement["predicateType"] != predicateType {
+			if identifiers.CanonicalValue(s.statement["predicateType"]) != identifiers.CanonicalIdentifier(predicateType) {
 				return arRefuse("predicate-type-mismatch")
 			}
 			return nil
@@ -691,9 +763,10 @@ func arMaxAge(value any) (int64, bool) {
 }
 
 // arEntryUnavailable says whether one entry is stale or never established at
-// reportedAt. An age equal to maxAge is fresh, and a lastResult later than
-// reportedAt by more than the skew tolerance is malformed.
-func arEntryUnavailable(entry map[string]any, maxAge int64, reportedAt time.Time) (bool, error) {
+// the reference time: its age passes maxAge, or equals it under a text that
+// puts the boundary there (arStaleAtMaxAge). A lastResult later than the
+// reference time by more than the skew tolerance is malformed (FR9, FR27).
+func arEntryUnavailable(entry map[string]any, maxAge int64, reference time.Time, text string) (bool, error) {
 	last, _ := entry["lastResult"].(string)
 	if last == arNeverHeld {
 		return true, nil
@@ -702,25 +775,58 @@ func arEntryUnavailable(entry map[string]any, maxAge int64, reportedAt time.Time
 	if err != nil {
 		return false, err
 	}
-	if produced.Sub(reportedAt) > arSkewTolerance {
+	if produced.Sub(reference) > arSkewTolerance {
 		return false, arRefuse("evaluation-result-after-decision")
 	}
 	if maxAge > math.MaxInt64/int64(time.Second) {
-		return false, nil // no age a Duration can hold exceeds it
+		return false, nil // no age a Duration can hold reaches it
 	}
-	return reportedAt.Sub(produced) > time.Duration(maxAge)*time.Second, nil
+	age, bound := reference.Sub(produced), time.Duration(maxAge)*time.Second
+	if arStaleAtMaxAge[text] {
+		return age >= bound, nil
+	}
+	return age > bound, nil
+}
+
+// arReferenceTime is the time every evaluation entry's age is measured to:
+// decision.reportedAt under the published text; under the proposed text,
+// decision.evaluatedAt when the record carries it. A decision is not reported
+// before it is evaluated, and both times are the decision point's, so the skew
+// tolerance does not apply between them: an evaluatedAt later than reportedAt is
+// malformed (FR25, FR26, FR30), and one equal to it is not (FR29).
+func arReferenceTime(pred map[string]any, text string) (time.Time, error) {
+	reportedAt, err := arInstant(arStr(pred, "decision.reportedAt"))
+	if err != nil {
+		return time.Time{}, err
+	}
+	raw, carried := arAt(pred, "decision.evaluatedAt")
+	if !carried || text != arTextProposed05 {
+		return reportedAt, nil
+	}
+	written, isString := raw.(string)
+	if !isString {
+		return time.Time{}, arRefuse("timestamp-malformed")
+	}
+	evaluatedAt, err := arInstant(written)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if evaluatedAt.After(reportedAt) {
+		return time.Time{}, arRefuse("evaluation-result-after-decision")
+	}
+	return evaluatedAt, nil
 }
 
 // arDeriveUnavailable holds every evaluation entry to its shape and returns
 // the inputs that are stale or were never established, in entry order. An
 // entry's input is held to allowed.
-func arDeriveUnavailable(pred map[string]any, allowed []string) ([]string, error) {
+func arDeriveUnavailable(pred map[string]any, allowed []string, text string) ([]string, error) {
 	entries, ok := arAt(pred, "evaluation.inputs")
 	list, isList := entries.([]any)
 	if !ok || !isList {
 		return nil, arRefuse("evaluation-entry-malformed")
 	}
-	reportedAt, err := arInstant(arStr(pred, "decision.reportedAt"))
+	reference, err := arReferenceTime(pred, text)
 	if err != nil {
 		return nil, err
 	}
@@ -751,7 +857,7 @@ func arDeriveUnavailable(pred map[string]any, allowed []string) ([]string, error
 			return nil, arRefuse("evaluation-input-repeated")
 		}
 		seen[name] = true
-		stale, err := arEntryUnavailable(entry, maxAge, reportedAt)
+		stale, err := arEntryUnavailable(entry, maxAge, reference, text)
 		if err != nil {
 			return nil, err
 		}
@@ -774,7 +880,7 @@ func arRuleEvaluation(s *arState) error {
 			return arRefuse("evaluation-malformed")
 		}
 	}
-	derived, err := arDeriveUnavailable(s.pred, arInputsUnder(s.predicateType, arEvaluationInputs))
+	derived, err := arDeriveUnavailable(s.pred, arInputsUnder(s.predicateType, arEvaluationInputs), s.text)
 	if err != nil {
 		return err
 	}
@@ -1159,6 +1265,15 @@ type arManifest struct {
 // typeFor is the URI a member is judged under: its own predicateType where it
 // carries one (PS1 is judged by a verifier configured for the v2 URI), else the
 // manifest's.
+// textFor is the text a member is judged under: the proposed text for a member
+// carrying proposed, the published text for every other member.
+func (m *arManifest) textFor(v arVector) string {
+	if v.proposed() {
+		return arTextProposed05
+	}
+	return arTextPublished
+}
+
 func (m *arManifest) typeFor(v arVector) string {
 	if v.PredicateType != "" {
 		return v.PredicateType
@@ -1191,11 +1306,29 @@ type arVector struct {
 	Readings []struct {
 		Verdict string `json:"verdict"`
 	} `json:"readings"`
+	// Proposed is present on a member that tests a rule only text proposed for
+	// the next revision states. No published revision supports its verdict, so
+	// this reader, written from the published text, is not scored on it.
+	Proposed json.RawMessage `json:"proposed"`
 }
 
+// proposed reports whether the member tests proposed text rather than a
+// published revision.
+func (v arVector) proposed() bool { return len(v.Proposed) > 0 }
+
+// Judge scores every published member on this reader's verdict and every
+// proposed member on what the corpus claims of it whatever its text: a known
+// accept parent, readable bytes and an identifier that recomputes from them.
 func (auditRecord) Judge(dir string, raw []byte) (*Result, error) {
+	return arJudge(dir, raw)
+}
+
+// arJudge judges every member under the text it is labelled with
+// (arManifest.textFor): this reader implements both texts, so a member whose
+// declared verdict its own text does not give fails, a published one above all.
+func arJudge(dir string, raw []byte) (*Result, error) {
 	var manifest arManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictUnmarshal(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
@@ -1235,7 +1368,7 @@ func arJudgeMember(dir string, manifest *arManifest, v arVector, byID map[string
 	}
 	if v.Expected.Dating != nil {
 		report, dated := arVerifyRetained(body, manifest.typeFor(v), manifest.Keys.Observer.PublicKey,
-			arHeads(manifest), "")
+			manifest.textFor(v), arHeads(manifest), "")
 		findings = append(findings, arDeclaredFindings(label, v, report)...)
 		if !dated.equal(*v.Expected.Dating) {
 			findings = append(findings, fmt.Sprintf("%s: expected dating %+v, got %+v", label, *v.Expected.Dating, dated))
@@ -1245,7 +1378,7 @@ func arJudgeMember(dir string, manifest *arManifest, v arVector, byID map[string
 	if v.Expected.Set != nil {
 		return append(findings, arSetFindings(label, manifest, v, body)...)
 	}
-	report := arVerify(body, manifest.typeFor(v), manifest.Keys.Observer.PublicKey, "")
+	report := arVerify(body, manifest.typeFor(v), manifest.Keys.Observer.PublicKey, manifest.textFor(v), "")
 	switch v.Kind {
 	case "accept", "reject":
 		findings = append(findings, arDeclaredFindings(label, v, report)...)

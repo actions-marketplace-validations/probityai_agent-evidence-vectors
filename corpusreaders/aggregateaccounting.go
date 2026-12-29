@@ -1,11 +1,12 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"reflect"
 	"sort"
+
+	"github.com/probityai/agent-evidence-vectors/internal/identifiers"
 )
 
 func init() { register(aggregateAccounting{}) }
@@ -34,7 +35,7 @@ func init() { register(aggregateAccounting{}) }
 // budget, actions and counts.
 type aggregateAccounting struct{}
 
-const aaContractID = "https://probityai.github.io/agent-evidence-observer/contract/aggregate-accounting/v1"
+var aaContractID = identifiers.Identifier("agent-evidence-observer/contract/aggregate-accounting/v1")
 
 func (aggregateAccounting) Suite() string { return "aggregate-accounting/v1" }
 
@@ -89,13 +90,13 @@ type aaRecord struct {
 
 func (aggregateAccounting) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictUnmarshal(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v aaVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictUnmarshal(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -182,7 +183,7 @@ func aaDecide(r aaRecord) scDecision {
 		fails  bool
 	}{
 		{"contract_id_missing", r.ContractID == nil},
-		{"contract_id_unknown", r.ContractID != nil && *r.ContractID != aaContractID},
+		{"contract_id_unknown", r.ContractID != nil && identifiers.CanonicalIdentifier(*r.ContractID) != aaContractID},
 		{"accounting_identity_missing", aaIdentityMissing(r)},
 		{"latency_bound_admitted", aaLatencyAdmitted(r)},
 		{"unknown_outcome_not_charged", aaUnknownReleased(r)},

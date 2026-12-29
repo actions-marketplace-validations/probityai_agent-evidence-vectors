@@ -68,7 +68,10 @@ fix = ["python3", "scripts/sync-install-pins.py"]
 why = """
 The pinned install lines on the README, DISTRIBUTION.md and the runner guide are
 generated from the published release in CITATION.cff. A release bumps the
-citation and the bare invocation moves every pin to it.
+citation and the bare invocation moves every pin to it. The check compares the
+pins with the release the citation names, offline; the rewrite moves them to the
+newest release PyPI lists. Whether the citation is the release to follow is
+scripts/pins-lag.py's question.
 """
 
 [[gate]]
@@ -99,12 +102,13 @@ checker is aee-verify.
 
 [[gate]]
 ident = "derived-files"
-argv = ["uv", "run", "--locked", "--extra", "generators", "python", "scripts/regenerate-derived.py", "--check"]
-fix = ["uv", "run", "--locked", "--extra", "generators", "python", "scripts/regenerate-derived.py"]
+argv = ["uv", "run", "--locked", "--extra", "generators", "--group", "crosscheck", "python", "scripts/regenerate-derived.py", "--check"]
+fix = ["uv", "run", "--locked", "--extra", "generators", "--group", "crosscheck", "python", "scripts/regenerate-derived.py"]
 why = """
-The signed digest list, the intake records and the shared-source lock are
-derived files. --check runs the three generators in comparing mode and refuses
-any differing byte; a bare invocation rewrites all three in order. After a
+The jcsvectors copies, the signed digest list, the intake records, the
+shared-source lock and the reference coverage are derived files. --check runs
+the five generators in comparing mode and refuses any differing byte; a bare
+invocation rewrites all five in order. After a
 merge whose conflicts are all in derived files, --resolve-merge settles it.
 """
 
@@ -128,4 +132,47 @@ The driftCases and depthCases keys of corpora/jcs-byte-vectors/cases.json are
 written by the generator, with the canonical bytes pinned by hand in it. A hand
 edit to either key, or a change to the generator, moves the file; the Go
 module's embedded copy follows through scripts/gen-jcsvectors-data.py.
+"""
+
+[[gate]]
+ident = "dsse-pae-vectors"
+argv = ["python3", "scripts/gen-dsse-pae-vectors.py", "--check"]
+fix = ["python3", "scripts/gen-dsse-pae-vectors.py"]
+why = """
+interop/dsse-pae-vectors/cases.json is written by the generator, with every
+expected pre-authentication encoding built from the DSSE rule rather than from
+the code under test. --check refuses when the committed file differs from what a
+run writes; a bare invocation rewrites it.
+"""
+
+[[gate]]
+ident = "mcp-owasp-vectors"
+argv = ["uv", "run", "python", "corpora/vectors-mcp-owasp/gen_vectors.py", "--check"]
+fix = ["uv", "run", "python", "corpora/vectors-mcp-owasp/gen_vectors.py"]
+why = """
+The MCP OWASP vector tree is written by its generator. --check rebuilds the
+tree in memory and refuses when the files on disk differ; a bare run deletes
+files it no longer emits and rewrites the rest. Until ci.yml was read as YAML
+this gate sat on the first line of a run block, which the line scan skipped.
+"""
+
+[[gate]]
+ident = "agentavow-live-mcp-cases"
+argv = ["env", "PYTHONPATH=packaging", "uv", "run", "python", "interop/agentavow-live-mcp/build_cases.py", "--check"]
+fix = ["env", "PYTHONPATH=packaging", "uv", "run", "python", "interop/agentavow-live-mcp/build_cases.py"]
+why = """
+fixtures/cases.json holds the live MCP named-tool definition cases. --check
+refuses when the committed bytes differ from a fresh build; a bare run writes
+the file. Missed by the old line scan for the same reason as above.
+"""
+
+[[gate]]
+ident = "ws4-prior-witness-fixture"
+argv = ["env", "PYTHONPATH=packaging", "uv", "run", "python", "interop/ws4-prior-witness-candidate/gen_fixture.py", "--check"]
+fix = ["env", "PYTHONPATH=packaging", "uv", "run", "python", "interop/ws4-prior-witness-candidate/gen_fixture.py", "--write"]
+why = """
+The WS4 prior-witness fixture files are generated. --check names each file
+whose bytes differ; this generator writes only with --write, and any other
+argument prints usage and exits 2. Missed by the old line scan for the same
+reason as above.
 """

@@ -1,10 +1,11 @@
 package corpusreaders
 
 import (
-	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"time"
+
+	"github.com/probityai/agent-evidence-vectors/internal/identifiers"
 )
 
 func init() { register(chunkedExport{}) }
@@ -30,7 +31,7 @@ func init() { register(chunkedExport{}) }
 // and checks every chunk payload against its stated digest.
 type chunkedExport struct{}
 
-const ceContractID = "https://probityai.github.io/agent-evidence-vectors/contract/chunked-export/v1"
+var ceContractID = identifiers.Identifier("agent-evidence-vectors/contract/chunked-export/v1")
 
 func (chunkedExport) Suite() string { return "chunked-export/v1" }
 
@@ -69,13 +70,13 @@ type ceRecord struct {
 
 func (chunkedExport) Judge(dir string, raw []byte) (*Result, error) {
 	var manifest scManifest
-	if err := json.Unmarshal(raw, &manifest); err != nil {
+	if err := strictUnmarshal(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("%s/MANIFEST.json does not parse: %w", dir, err)
 	}
 	result := &Result{}
 	for _, entry := range manifest.Vectors {
 		var v ceVector
-		if err := json.Unmarshal(entry, &v); err != nil {
+		if err := strictUnmarshal(entry, &v); err != nil {
 			result.Findings = append(result.Findings, fmt.Sprintf("a manifest row does not parse: %v", err))
 			continue
 		}
@@ -209,7 +210,7 @@ func ceDecide(r ceRecord, composed string) (scDecision, error) {
 		fails  bool
 	}{
 		{"contract_id_missing", r.ContractID == nil},
-		{"contract_id_unknown", r.ContractID != nil && *r.ContractID != ceContractID},
+		{"contract_id_unknown", r.ContractID != nil && identifiers.CanonicalIdentifier(*r.ContractID) != ceContractID},
 		{"threshold_not_precommitted", committed.After(firstLeft)},
 		{"seal_understates_composition", r.Seal.MaxClass != composed},
 		{"export_irreversible", composed == "irreversible"},

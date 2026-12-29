@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Check restoration-evidence records and bundles, and replay this corpus.
 
-    python3 vectors-restart-records/check_vectors.py
-    python3 vectors-restart-records/check_vectors.py --record statement.json
-    python3 vectors-restart-records/check_vectors.py --bundle <directory>
+    python3 corpora/vectors-restart-records/check_vectors.py
+    python3 corpora/vectors-restart-records/check_vectors.py --record statement.json
+    python3 corpora/vectors-restart-records/check_vectors.py --bundle <directory>
 
 With no argument it replays every member of MANIFEST.json and exits 0 only when
 every verdict and reason match the manifest. ``--record`` checks one decoded
@@ -31,8 +31,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "packaging"))
+from agent_evidence_vectors import strictjson  # noqa: E402
+from agent_evidence_vectors.identifiers import (  # noqa: E402
+    canonical_identifier,
+    identifier,
+    same_identifier,
+)
+
 HERE = Path(__file__).resolve().parent
-HOST = "https://probityai.github.io/agent-evidence-vectors"
+HOST = identifier("agent-evidence-vectors")
 STATEMENT_TYPE = "https://in-toto.io/Statement/v1"
 
 R1 = "incident-action-authorization"
@@ -252,7 +260,7 @@ def _statement(statement: Json) -> str | None:
         return None
     if statement["_type"] != STATEMENT_TYPE:
         return None
-    name = NAME_OF_TYPE.get(statement["predicateType"]) if _string(
+    name = NAME_OF_TYPE.get(canonical_identifier(statement["predicateType"])) if _string(
         statement["predicateType"]) else None
     subject_ok = _list(statement["subject"], lambda s: _exact(s, ("digest",), ("name",))
                        and _sha(s["digest"]) and ("name" not in s or _text(s["name"])),
@@ -277,8 +285,10 @@ def _common(p: dict[str, Any]) -> bool:
 
 def _predecessors(value: Json, *, needs: str | None = None) -> bool:
     ok = _list(value, lambda r: _exact(r, ("predicateType", "digest"))
-               and _one_of(r["predicateType"], NAME_OF_TYPE) and _sha(r["digest"]), min_items=1)
-    return ok and (needs is None or any(r["predicateType"] == TYPE[needs] for r in value))
+               and _one_of(canonical_identifier(r["predicateType"]), NAME_OF_TYPE)
+               and _sha(r["digest"]), min_items=1)
+    return ok and (needs is None
+                   or any(same_identifier(r["predicateType"], TYPE[needs]) for r in value))
 
 
 # --------------------------------------------------------------------------
@@ -615,7 +625,7 @@ class _Bundle:
     def __init__(self, files: dict[str, bytes]) -> None:
         self.names = sorted(files)
         self.statements = {name: strict_json(files[name]) for name in self.names}
-        self.kind = {name: NAME_OF_TYPE[s["predicateType"]]
+        self.kind = {name: NAME_OF_TYPE[canonical_identifier(s["predicateType"])]
                      for name, s in self.statements.items()}
         self.decisions = [name for name in self.names if self.kind[name] == R3]
         if len(self.decisions) != 1:
@@ -640,7 +650,7 @@ class _Bundle:
         return True
 
     def b3_types(self) -> bool:
-        return all(self.statements[target]["predicateType"] == ref["predicateType"]
+        return all(same_identifier(self.statements[target]["predicateType"], ref["predicateType"])
                    for name in self.names
                    for ref, target in zip(self.refs[name], self.resolved[name], strict=True))
 
@@ -692,7 +702,7 @@ def check_bundle_dir(directory: Path) -> tuple[str, str]:
 
 def replay(root: Path = HERE) -> list[str]:
     """Every disagreement between this checker and MANIFEST.json, as text."""
-    manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = strictjson.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
     failures: list[str] = []
     for entry in manifest["vectors"]:
         directory = root / entry["path"]
@@ -731,7 +741,7 @@ def main(argv: list[str] | None = None) -> int:
     failures = replay()
     for failure in failures:
         print(f"FAIL {failure}")
-    total = len(json.loads((HERE / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
+    total = len(strictjson.loads((HERE / "MANIFEST.json").read_text(encoding="utf-8"))["vectors"])
     print(f"{'FAIL' if failures else 'PASS'}: {total - len(failures)} of {total} members agree "
           "with MANIFEST.json")
     return 1 if failures else 0

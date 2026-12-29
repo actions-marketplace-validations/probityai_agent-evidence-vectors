@@ -23,6 +23,7 @@ import (
 	"testing"
 
 	"github.com/probityai/agent-evidence-vectors/corpusreaders"
+	"github.com/probityai/agent-evidence-vectors/internal/treecopy"
 )
 
 // corpusCase is one registered reader, the directory it judges, and the member
@@ -75,6 +76,15 @@ var corpusCases = []corpusCase{
 	// A member of the recorded-set corpus is a directory of a publisher's
 	// bytes; its digest list is the file whose flipped byte must be named.
 	{dir: "vectors-recorded", memberFileKey: "file"},
+	// A member of the AVE id resolution corpus is one tool output file, judged
+	// against a vendored AVE records snapshot.
+	{dir: "vectors-ave-id-resolution", memberFileKey: "path"},
+	// A member of the decision-record corpus is one attachment, the decision
+	// record beside it and what the relying party holds, in one file.
+	{dir: "vectors-decision-record", memberFileKey: "path"},
+	// A member of the OCSF decision corpus is one JSON object in one file: the
+	// records' exact text, the relying party's key set and heads, and a profile.
+	{dir: "vectors-ocsf-decision", memberFileKey: "path"},
 }
 
 // corpusPath is where a corpus sits in this repository: under corpora/<id>/,
@@ -203,6 +213,45 @@ func TestUnknownSuiteIsRefusedByName(t *testing.T) {
 	}
 }
 
+// TestDelegationChainSuiteRefusesByName: the delegation-chain corpus is judged
+// by its Python reference reader only, so this binary names it and refuses.
+func TestDelegationChainSuiteRefusesByName(t *testing.T) {
+	dir := t.TempDir()
+	manifest := `{"suite":"delegation-chain/v1","vectors":[]}`
+	if err := os.WriteFile(filepath.Join(dir, corpusreaders.ManifestName), []byte(manifest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := corpusreaders.Judge(dir)
+	if result != nil || err == nil {
+		t.Fatal("a suite with no reader behind it returned a result")
+	}
+	for _, want := range []string{"delegation-chain/v1", "Python reference reader", "not a pass"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the refusal does not mention %q: %v", want, err)
+		}
+	}
+}
+
+// TestGatewayRevocationReplaySuiteRefusesByName: the gateway-revocation-replay
+// corpus is judged by its Python reference reader only, so this binary names it
+// and refuses.
+func TestGatewayRevocationReplaySuiteRefusesByName(t *testing.T) {
+	dir := t.TempDir()
+	manifest := `{"suite":"gateway-revocation-replay/v1","vectors":[]}`
+	if err := os.WriteFile(filepath.Join(dir, corpusreaders.ManifestName), []byte(manifest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := corpusreaders.Judge(dir)
+	if result != nil || err == nil {
+		t.Fatal("a suite with no reader behind it returned a result")
+	}
+	for _, want := range []string{"gateway-revocation-replay/v1", "Python reference reader", "not a pass"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the refusal does not mention %q: %v", want, err)
+		}
+	}
+}
+
 // TestRegisteredButUnimplementedSuiteRefuses: the SCITT/COSE corpus is a real
 // corpus this binary cannot yet judge. It must refuse by name rather than pass.
 func TestRegisteredButUnimplementedSuiteRefuses(t *testing.T) {
@@ -269,25 +318,7 @@ func TestEverySuiteInTheTreeHasAReader(t *testing.T) {
 
 func copyTree(t *testing.T, from, to string) {
 	t.Helper()
-	err := filepath.Walk(from, func(source string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, err := filepath.Rel(from, source)
-		if err != nil {
-			return err
-		}
-		target := filepath.Join(to, rel)
-		if info.IsDir() {
-			return os.MkdirAll(target, 0o750)
-		}
-		body, err := os.ReadFile(source) // #nosec G304,G122 -- a test copying the repository's own committed fixture tree, which contains no symlink
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(target, body, 0o600)
-	})
-	if err != nil {
+	if err := treecopy.Copy(from, to); err != nil {
 		t.Fatal(err)
 	}
 }
